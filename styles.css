@@ -272,10 +272,11 @@ section { padding: 112px 0; }
 .billing-toggle button { border: 0; background: none; padding: 10px 20px; border-radius: 999px; font: inherit; font-weight: 600; color: var(--slate); cursor: pointer; }
 .billing-toggle button[aria-pressed='true'] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(15, 23, 42, .12); }
 .billing-toggle .save { color: var(--green-dark); font-size: .8rem; font-weight: 800; margin-left: 4px; }
+.soon-tag { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 3px 10px; border-radius: 999px; background: var(--green-tint); color: var(--green-dark); font-size: .75rem; font-weight: 800; letter-spacing: .02em; }
 .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 390px)); gap: 24px; justify-content: center; text-align: left; }
 .plan { border: 1px solid var(--line); border-radius: 24px; padding: 34px; background: #fff; display: flex; flex-direction: column; box-shadow: var(--shadow-sm); }
 .plan.featured { border: 2px solid var(--green); box-shadow: 0 30px 60px -20px rgba(16, 185, 129, .35); position: relative; }
-.plan.featured::before { content: 'Most popular'; position: absolute; top: -13px; left: 34px; background: var(--green); color: #fff; font-size: .75rem; font-weight: 800; padding: 4px 12px; border-radius: 20px; }
+.plan.featured::before { content: 'Best value'; position: absolute; top: -13px; left: 34px; background: var(--green); color: #fff; font-size: .75rem; font-weight: 800; padding: 4px 12px; border-radius: 20px; }
 .plan .price { font-size: 3rem; font-weight: 900; letter-spacing: -0.04em; margin: 8px 0 0; }
 .plan .price small { font-size: 1rem; color: var(--muted); font-weight: 500; letter-spacing: 0; }
 .plan .per { color: var(--muted); font-size: .92rem; min-height: 1.5em; margin-bottom: 20px; }
