@@ -285,6 +285,10 @@ section { padding: 112px 0; }
 .plan li::before { content: ''; position: absolute; left: 0; top: 11px; width: 20px; height: 20px; border-radius: 50%; background: var(--green-tint) var(--tick) center/12px no-repeat; }
 .plan .btn { width: 100%; }
 .plans-single { grid-template-columns: minmax(0, 440px); }
+.plans-3 { grid-template-columns: repeat(3, minmax(0, 350px)); }
+.plan.plus { border-color: #a78bfa; position: relative; }
+.plan.plus::before { content: 'Unlimited Copilot'; position: absolute; top: -13px; left: 34px; background: #6d28d9; color: #fff; font-size: .75rem; font-weight: 800; padding: 4px 12px; border-radius: 20px; }
+@media (max-width: 1100px) { .plans-3 { grid-template-columns: minmax(0, 440px); } }
 .fineprint { color: var(--muted); font-size: .88rem; margin-top: 24px; }
 table.compare { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: .97rem; }
 table.compare th, table.compare td { padding: 14px 12px; border-bottom: 1px solid var(--line); text-align: left; }
