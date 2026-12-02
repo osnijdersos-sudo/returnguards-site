@@ -1,7 +1,11 @@
 // Fill these in once the accounts exist; until then signup falls back to email.
 const CONFIG = {
+  // Early-access signups are stored by the waitlist Cloud Function (functions/index.js).
+  waitlistUrl: 'https://us-central1-return-guard-fixed.cloudfunctions.net/waitlist',
   buttondownUser: '',      // e.g. 'returnguards' -> posts to Buttondown's embed form
   plausibleDomain: '',     // e.g. 'returnguards.com' -> loads Plausible analytics
+  // Umami Cloud website ID (cookieless visitor statistics and events). Empty = no analytics.
+  umamiWebsiteId: '',
   // Set to true the day Google approves the app: every "Get early access" button and the
   // Google Play badge then link to the store listing.
   playLive: false,
@@ -13,7 +17,30 @@ if (CONFIG.plausibleDomain) {
   s.defer = true; s.dataset.domain = CONFIG.plausibleDomain; s.src = 'https://plausible.io/js/script.js';
   document.head.appendChild(s);
 }
-const track = (event) => { if (window.plausible) window.plausible(event); };
+if (CONFIG.umamiWebsiteId) {
+  const s = document.createElement('script');
+  s.defer = true; s.src = 'https://cloud.umami.is/script.js'; s.dataset.websiteId = CONFIG.umamiWebsiteId;
+  s.dataset.domains = 'returnguards.com';
+  document.head.appendChild(s);
+}
+const track = (event, data) => {
+  if (window.plausible) window.plausible(event, data ? { props: data } : undefined);
+  if (window.umami) window.umami.track(event, data);
+};
+
+// What visitors do: CTA clicks, the plans they look at, FAQ questions they open.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a, button');
+  if (!a) return;
+  if (a.matches('[data-cta]')) track('CTA click', { where: a.closest('nav') ? 'nav' : 'hero' });
+  else if (a.matches('[data-play-film]')) track('Film button', { where: a.closest('nav') ? 'nav' : 'hero' });
+  else if (a.closest('.plan')) track('Plan click', { plan: a.closest('.plan').querySelector('h3')?.firstChild?.textContent.trim() });
+  else if (a.matches('.half')) track('Chapter card', { which: a.classList.contains('half-before') ? 'before' : 'after' });
+  else if (a.matches('[data-share]')) track('Share');
+});
+document.querySelectorAll('.faq details').forEach((d) => d.addEventListener('toggle', () => {
+  if (d.open) track('FAQ open', { q: d.querySelector('summary').textContent.trim().slice(0, 60) });
+}));
 
 // The app is live on Google Play: buttons and the badge go to the store listing.
 if (CONFIG.playLive) {
@@ -178,6 +205,22 @@ document.querySelectorAll('[data-signup]').forEach((form) => {
       note.textContent = 'Please enter a valid email address.'; note.className = 'signup-note err'; form.email.focus(); return;
     }
     const button = form.querySelector('button'); button.disabled = true;
+    if (CONFIG.waitlistUrl) {
+      try {
+        const res = await fetch(CONFIG.waitlistUrl, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, source: form.dataset.signup || 'website', website: form.website ? form.website.value : '' }),
+        });
+        if (res.ok) {
+          note.textContent = "You're on the list! We'll email you once, the day ReturnGuards is live."; note.className = 'signup-note ok';
+          form.reset(); track('Signup'); button.disabled = false; return;
+        }
+        if (res.status === 400) {
+          note.textContent = 'Please enter a valid email address.'; note.className = 'signup-note err';
+          button.disabled = false; form.email.focus(); return;
+        }
+      } catch (_) { /* network trouble: fall through to email */ }
+    }
     if (CONFIG.buttondownUser) {
       try {
         await fetch(`https://buttondown.com/api/emails/embed-subscribe/${CONFIG.buttondownUser}`, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ email }) });
