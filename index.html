@@ -60,7 +60,7 @@
       <div class="nav-links">
         <a href="#before">Before you buy</a>
         <a href="#after">After you buy</a>
-        <a href="#film">Watch the film</a>
+        <a href="#film" class="nav-film" data-play-film><span class="nav-play"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></span>How it works · 1 min</a>
         <a href="pricing.html">Pricing</a>
         <a href="#faq">FAQ</a>
         <a href="support.html">Support</a>
@@ -79,9 +79,9 @@
         <p class="lead">Take a photo of something in the store and Copilot tells you if it's cheaper somewhere else, how long you can return it and which card covers it best. Once it's yours, ReturnGuards keeps track of the return date and the warranty, and reminds you before either runs out.</p>
         <div class="hero-actions">
           <a class="btn btn-primary btn-lg" href="#download" data-cta>Get early access</a>
-          <a class="btn btn-glass btn-lg" href="#film" data-play-film>
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
-            Watch the film
+          <a class="btn btn-film btn-lg" href="#film" data-play-film>
+            <span class="film-dot"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></span>
+            <span class="film-label">See how it works<small>in about a minute</small></span>
           </a>
         </div>
         <ul class="trust">
@@ -175,7 +175,7 @@
         </ul>
       </div>
       <div class="copilot-visual flow reveal" aria-label="A Copilot check in three steps: a photo of the shelf label, where you're buying it, and the answer">
-        <figure class="flow-step flow-photo"><span class="flow-num">1</span><img src="assets/screens/shelf_photo.webp" alt="Photo of headphones on a store shelf with the price label: Sony WH-1000XM6, $399.99" width="420" height="464" loading="lazy"><figcaption>Snap the price tag</figcaption></figure>
+        <figure class="flow-step flow-photo"><span class="flow-num">1</span><img src="assets/screens/shelf_photo_real.webp" alt="Photo of headphones on a store shelf with the price label: Sony WH-1000XM6, $399.99" width="420" height="464" loading="lazy"><figcaption>Snap the price tag</figcaption></figure>
         <figure class="flow-step flow-sheet"><span class="flow-num">2</span><img src="assets/screens/sheet_us.webp" alt="Copilot recognised the product and asks where you're buying it: Best Buy, United States" width="720" height="786" loading="lazy"><figcaption>Say where you are</figcaption></figure>
         <figure class="flow-step flow-verdict"><span class="flow-num">3</span><img src="assets/screens/verdict_us.webp" alt="Copilot's answer: good product, but cheaper elsewhere. Amazon has it for $348.00, $51.99 less" width="720" height="560" loading="lazy"><figcaption>Get the answer</figcaption></figure>
       </div>
@@ -395,8 +395,8 @@
   <section id="film" class="film">
     <div class="container film-grid">
       <div class="film-copy reveal">
-        <span class="eyebrow eyebrow-light">The one-minute film</span>
-        <h2>See it work <span class="grad grad-light">in under a minute.</span></h2>
+        <span class="eyebrow eyebrow-light">The film · about a minute</span>
+        <h2>See how it works <span class="grad grad-light">in about a minute.</span></h2>
         <p>The app screens are real recordings from a phone: a live Copilot check at Best Buy, then six receipts from Target, Walmart, Best Buy, Apple, Nike and The Home Depot. The people in the film are AI-generated.</p>
         <ol class="film-chapters">
           <li data-t="6.2" tabindex="0" role="button"><span>0:06</span>Copilot: is it a good buy?</li>
@@ -581,7 +581,7 @@
         <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34">ReturnGuards</a>
         <p>Never miss a return or warranty again.</p>
       </div>
-      <div><h4>Product</h4><a href="#before">Copilot: before you buy</a><a href="#after">After you buy</a><a href="#film">Watch the film</a><a href="pricing.html">Pricing</a><a href="#faq">FAQ</a></div>
+      <div><h4>Product</h4><a href="#before">Copilot: before you buy</a><a href="#after">After you buy</a><a href="#film">See how it works</a><a href="pricing.html">Pricing</a><a href="#faq">FAQ</a></div>
       <div><h4>Help</h4><a href="support.html">Support</a><a href="support.html#delete-account">Delete your account</a><a href="mailto:o.snijders.os@gmail.com">Contact</a></div>
       <div><h4>Legal</h4><a href="privacy-policy.html">Privacy policy</a><a href="terms-of-service.html">Terms of service</a></div>
       <div class="legal">© 2026 ReturnGuards. Store and card names are trademarks of their owners and are used only to describe the purchases ReturnGuards reads; ReturnGuards is not affiliated with them. Recall data from the U.S. Consumer Product Safety Commission. Apple and App Store are trademarks of Apple Inc. Google Play is a trademark of Google LLC.</div>

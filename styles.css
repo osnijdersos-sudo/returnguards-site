@@ -719,3 +719,18 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
 
 .stores p strong { color: var(--ink); }
 .stores .store-more { margin: 14px 0 0; font-size: .92rem; font-weight: 600; color: var(--slate); }
+
+/* "See how it works" highlights */
+.nav-links a.nav-film { display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px 6px 7px; border-radius: 999px;
+  background: var(--green-tint); color: var(--green-dark); font-weight: 700; transition: background .2s, transform .2s var(--ease); }
+.nav-links a.nav-film:hover { background: #d1fae5; color: var(--green-dark); transform: translateY(-1px); }
+.nav-play { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; padding-left: 2px; color: #fff;
+  background: linear-gradient(180deg, #14c48c, #0ea371); animation: pulse 2.4s infinite; }
+.btn-film { background: #fff; color: var(--ink); border-color: var(--line); box-shadow: var(--shadow-sm); padding-top: 10px; padding-bottom: 10px; text-align: left; }
+.btn-film:hover { transform: translateY(-2px); border-color: #a7f3d0; box-shadow: 0 14px 30px -12px rgba(16,185,129,.45); }
+.film-dot { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; padding-left: 3px; color: #fff; flex: none;
+  background: linear-gradient(180deg, #14c48c, #0ea371); box-shadow: 0 0 0 6px rgba(16,185,129,.16); animation: pulse 2.4s infinite; }
+.film-label { display: flex; flex-direction: column; line-height: 1.2; }
+.film-label small { font-size: .8rem; font-weight: 600; color: var(--muted); }
+@media (max-width: 960px) { .nav-links a.nav-film { align-self: flex-start; } }
+@media (prefers-reduced-motion: reduce) { .nav-play, .film-dot { animation: none; } }
