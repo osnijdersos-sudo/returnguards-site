@@ -5,7 +5,7 @@ const CONFIG = {
   buttondownUser: '',      // e.g. 'returnguards' -> posts to Buttondown's embed form
   plausibleDomain: '',     // e.g. 'returnguards.com' -> loads Plausible analytics
   // Umami Cloud website ID (cookieless visitor statistics and events). Empty = no analytics.
-  umamiWebsiteId: '',
+  umamiWebsiteId: 'ffbf2999-e051-4e19-8b00-eed4651413df',
   // Set to true the day Google approves the app: every "Get early access" button and the
   // Google Play badge then link to the store listing.
   playLive: false,
