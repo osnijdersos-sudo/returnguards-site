@@ -137,19 +137,22 @@ const film = document.getElementById('film-video');
 if (film) {
   const frame = film.closest('.film-frame');
   let withSound = false;
-  const play = () => {
+  // at: a chapter's start time; without it the film starts from the beginning.
+  const play = (at) => {
     withSound = true;
     frame.classList.remove('preview');
     film.loop = false;
     film.muted = false;
     film.controls = true;
     frame.classList.add('playing');
-    if (film.currentTime > 0 && film.dataset.previewed) film.currentTime = 0;
+    const start = typeof at === 'number' ? at : (film.dataset.previewed ? 0 : film.currentTime);
+    if (film.readyState >= 1) film.currentTime = start;
+    else film.addEventListener('loadedmetadata', () => { film.currentTime = start; }, { once: true });
     film.play().catch(() => { film.muted = true; film.play(); });
     track('Film played');
   };
-  frame.querySelector('.film-play').addEventListener('click', play);
-  frame.querySelector('.film-unmute').addEventListener('click', play);
+  frame.querySelector('.film-play').addEventListener('click', () => play());
+  frame.querySelector('.film-unmute').addEventListener('click', () => play());
   film.addEventListener('ended', () => { frame.classList.remove('playing'); film.controls = false; film.currentTime = 0; withSound = false; });
   // A silent preview starts when the film scrolls into view (like a social feed).
   if ('IntersectionObserver' in window && !reduceMotion) {
@@ -164,14 +167,18 @@ if (film) {
     }, { threshold: 0.5 }).observe(frame);
   }
   document.querySelectorAll('.film-chapters [data-t]').forEach((li) => {
-    const seek = () => { film.currentTime = parseFloat(li.dataset.t); play(); };
+    const seek = () => {
+      play(parseFloat(li.dataset.t));
+      track('Film chapter', { at: li.dataset.t });
+      if (window.matchMedia('(max-width: 1040px)').matches) frame.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    };
     li.addEventListener('click', seek);
     li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); seek(); } });
   });
   document.querySelectorAll('[data-play-film]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
     document.getElementById('film').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-    setTimeout(play, reduceMotion ? 0 : 650);
+    setTimeout(() => play(), reduceMotion ? 0 : 650);
   }));
 }
 
