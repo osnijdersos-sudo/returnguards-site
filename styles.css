@@ -685,3 +685,28 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
 @media (prefers-reduced-motion: reduce) {
   .dual-before, .dual-after { animation: none; }
 }
+
+/* Copilot header: a check in three steps (real screens from the app) */
+.flow { position: relative; height: 730px; }
+.flow-step { position: absolute; margin: 0; }
+.flow-step img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 40px 80px -24px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.08); }
+.flow-step figcaption { margin-top: 12px; font-weight: 700; font-size: .92rem; color: #e2e8f0; text-align: center; }
+.flow-num {
+  position: absolute; top: -14px; left: -14px; z-index: 2; width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800; font-size: .95rem; color: #fff;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9); box-shadow: 0 0 0 5px rgba(139,92,246,.22);
+}
+.flow-photo { left: 0; top: 10px; width: 190px; transform: rotate(-6deg); }
+.flow-photo img { padding: 8px 8px 8px; background: #fff; }
+.flow-sheet { right: 0; top: 0; width: 290px; transform: rotate(2.5deg); }
+.flow-verdict { left: 10%; bottom: 0; width: 380px; z-index: 3; }
+@media (max-width: 1040px) {
+  .flow { max-width: 560px; width: 100%; margin: 20px auto 0; }
+}
+@media (max-width: 560px) {
+  .flow { height: 565px; }
+  .flow-photo { width: 118px; left: 4px; }
+  .flow-sheet { width: 196px; }
+  .flow-verdict { left: 0; width: 300px; }
+  .flow-step figcaption { font-size: .8rem; }
+}
