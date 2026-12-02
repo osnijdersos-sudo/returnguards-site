@@ -710,3 +710,9 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
   .flow-verdict { left: 0; width: 300px; }
   .flow-step figcaption { font-size: .8rem; }
 }
+
+/* Store rows: US and Europe */
+.store-row { align-items: center; gap: 12px 40px; }
+.store-row-eu { margin-top: 10px; }
+.store-row .region { font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--green-dark); background: var(--green-tint); padding: 4px 10px; border-radius: 999px; }
+@media (max-width: 560px) { .store-row { gap: 8px 20px; } .store-row .region { flex-basis: 100%; text-align: center; background: none; padding: 0; } }
