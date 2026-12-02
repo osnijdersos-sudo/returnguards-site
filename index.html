@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ReturnGuards – Never miss a return or warranty again</title>
-  <meta name="description" content="ReturnGuards tracks every return deadline and warranty, finds each store's real return policy, reminds you in time, and checks products before you buy: best price, returns, warranty, recalls and the card to pay with.">
+  <title>ReturnGuards – Smarter before you buy. Protected after.</title>
+  <meta name="description" content="Before you buy, Copilot checks prices at other stores, the return window, warranty, recalls and the card to pay with. After you buy, ReturnGuards tracks every return and warranty and reminds you in time.">
   <link rel="canonical" href="https://returnguards.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="ReturnGuards">
-  <meta property="og:title" content="ReturnGuards – Never miss a return or warranty again">
-  <meta property="og:description" content="Tracks every return and warranty, reminds you before time runs out, and checks products before you buy.">
+  <meta property="og:title" content="ReturnGuards – Smarter before you buy. Protected after.">
+  <meta property="og:description" content="Copilot checks a product before you buy. ReturnGuards guards every return and warranty after.">
   <meta property="og:image" content="https://returnguards.com/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -21,6 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/screens/copilot_us.webp">
   <link rel="preload" as="image" href="assets/screens/today_us.webp">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
@@ -31,7 +32,7 @@
     "operatingSystem": "Android",
     "applicationCategory": "FinanceApplication",
     "url": "https://returnguards.com/",
-    "description": "Tracks return deadlines and warranties for every receipt, finds each store's real return policy, reminds you before time runs out, and checks products before you buy.",
+    "description": "Copilot checks a product before you buy: prices at other stores, the return window, warranty, recalls and the card to pay with. After you buy, it tracks every return and warranty and reminds you in time.",
     "offers": [
       {"@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free"}
     ]
@@ -57,8 +58,8 @@
       <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34">ReturnGuards</a>
       <button class="menu-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
       <div class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#copilot">Copilot</a>
+        <a href="#before">Before you buy</a>
+        <a href="#after">After you buy</a>
         <a href="#film">Watch the film</a>
         <a href="pricing.html">Pricing</a>
         <a href="#faq">FAQ</a>
@@ -73,9 +74,9 @@
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div class="hero-copy">
-        <a class="pill" href="#copilot"><span class="pill-new">New</span>Copilot checks a product before you buy <span aria-hidden="true">→</span></a>
-        <h1>Never miss a return <span class="grad">or warranty</span> again.</h1>
-        <p class="lead">ReturnGuards reads your receipts, finds each store's real return policy, tracks every warranty and reminds you before time runs out. <strong>You just keep shopping.</strong></p>
+        <a class="pill" href="#before"><span class="pill-new">New</span>Copilot: point your camera at any product <span aria-hidden="true">→</span></a>
+        <h1>Smarter before you buy. <span class="grad">Protected after.</span></h1>
+        <p class="lead"><strong>Before you buy</strong>, Copilot tells you if it's cheaper elsewhere, how long you can return it, what the warranty covers and which card protects it best. <strong>After you buy</strong>, ReturnGuards tracks every return and warranty and reminds you before time runs out.</p>
         <div class="hero-actions">
           <a class="btn btn-primary btn-lg" href="#download" data-cta>Get early access</a>
           <a class="btn btn-glass btn-lg" href="#film" data-play-film>
@@ -90,19 +91,19 @@
         </ul>
       </div>
 
-      <div class="hero-visual" aria-hidden="true">
-        <div class="device device-back"><img src="assets/screens/copilot_us.webp" alt="" width="600" height="1333"></div>
-        <div class="device device-front"><img src="assets/screens/today_us.webp" alt="" width="600" height="1333"></div>
-        <div class="float float-money">
-          <span class="float-icon">$</span>
-          <div><small>Still protected</small><strong data-count="2377.74">$2,377.74</strong></div>
+      <div class="hero-visual hero-dual" aria-hidden="true">
+        <div class="dual dual-before">
+          <span class="dual-tag tag-before">Before you buy</span>
+          <div class="device"><img src="assets/screens/copilot_us.webp" alt="" width="600" height="1333"></div>
         </div>
+        <div class="dual dual-after">
+          <span class="dual-tag tag-after">After you buy</span>
+          <div class="device"><img src="assets/screens/today_us.webp" alt="" width="600" height="1333"></div>
+        </div>
+        <div class="float float-save-hero"><span class="float-icon fi-violet">%</span><div><small>Amazon has it for</small><strong>$58.99 less</strong></div></div>
         <div class="float float-notif">
           <img src="assets/logo.svg" alt="" width="34" height="34">
           <div><small>ReturnGuards · now</small><strong>3 days left to return</strong><span>Apple: your return window closes on Dec 15.</span></div>
-        </div>
-        <div class="float float-check">
-          <span class="check"></span>Cheaper at Amazon · save $58.99
         </div>
       </div>
     </div>
@@ -117,29 +118,146 @@
     </div>
   </section>
 
-  <section class="problem">
+  <section class="halves" aria-label="Before and after you buy">
     <div class="container">
       <div class="section-head center reveal">
-        <span class="eyebrow">The problem</span>
-        <h2>Every store has different rules.<br>Nobody remembers them.</h2>
-        <p class="lead">The receipt is somewhere in a drawer. The deadline was last Tuesday. And that's how money quietly disappears.</p>
+        <span class="eyebrow">One app, both sides of every purchase</span>
+        <h2>Money slips away <span class="grad">before</span> the checkout.<br>And <span class="grad">after</span> it.</h2>
+        <p class="lead">Paying too much. Missing a recall. Forgetting the return date. ReturnGuards has you covered on both sides.</p>
       </div>
-      <div class="stat-grid">
-        <div class="stat reveal"><div class="stat-num">14<span>days</span></div><p>to return most purchases at Apple.</p></div>
-        <div class="stat reveal"><div class="stat-num">15<span>days</span></div><p>Best Buy's standard window, unless a holiday extension applies.</p></div>
-        <div class="stat reveal"><div class="stat-num">90<span>days</span></div><p>for most items at Target and Walmart, with plenty of exceptions.</p></div>
+      <div class="halves-grid">
+        <a class="half half-before reveal" href="#before">
+          <span class="half-tag tag-before">Before you buy</span>
+          <h3>Copilot</h3>
+          <p>Point your camera at a product, or share it from a shopping app.</p>
+          <ul>
+            <li>Cheaper at another store?</li>
+            <li>Return window and price-drop refunds</li>
+            <li>Warranty and what your card adds</li>
+            <li>Safety recalls</li>
+            <li>The best way to pay</li>
+          </ul>
+          <span class="half-link">See Copilot <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="half half-after reveal" href="#after">
+          <span class="half-tag tag-after">After you buy</span>
+          <h3>Returns and warranties</h3>
+          <p>Snap a receipt or share an order email. It takes it from there.</p>
+          <ul>
+            <li>The store's real return policy, with the source</li>
+            <li>Every warranty, per item</li>
+            <li>Reminders before every deadline</li>
+            <li>Recall alerts and price-drop refunds</li>
+            <li>Your money back, step by step</li>
+          </ul>
+          <span class="half-link">See how it works <span aria-hidden="true">→</span></span>
+        </a>
       </div>
-      <p class="problem-kicker reveal">ReturnGuards keeps track of all of it, so you don't have to.</p>
     </div>
   </section>
 
-  <section id="features" class="features">
-    <div class="container">
-      <div class="section-head center reveal">
-        <span class="eyebrow">What it does</span>
-        <h2>You buy things. <span class="grad">ReturnGuards does the rest.</span></h2>
+  <section id="before" class="copilot chapter-head">
+    <div class="copilot-glow" aria-hidden="true"></div>
+    <div class="container copilot-grid">
+      <div class="copilot-copy reveal">
+        <span class="chapter-tag tag-before">Part 1 · Before you buy</span>
+        <h2>Ask Copilot before you buy.<br><span class="grad grad-light">Not after.</span></h2>
+        <p class="copilot-lead">In the store, or about to tap "Buy now"? Point your camera at the product and Copilot tells you, in seconds, whether it's a good buy and how to protect it.</p>
+        <ul class="verdicts" aria-label="Copilot's answers">
+          <li class="v-good">Good to buy</li>
+          <li class="v-cheaper">Good product, but cheaper elsewhere</li>
+          <li class="v-recall">Hold on: this product has a safety recall</li>
+          <li class="v-final">This store doesn't take it back: be sure before you buy</li>
+        </ul>
       </div>
+      <div class="copilot-visual reveal" aria-hidden="true">
+        <div class="device device-copilot"><img src="assets/screens/copilot_us.webp" alt="" width="600" height="1333" loading="lazy"></div>
+        <figure class="ui-card ui-card-pay"><img src="assets/screens/pay_us.webp" alt="" width="600" height="1333" loading="lazy"></figure>
+        <div class="float float-save"><span class="float-icon">%</span><div><small>Amazon has it for</small><strong>$58.99 less</strong></div></div>
+      </div>
+    </div>
+  </section>
 
+  <section class="features features-before" aria-label="Copilot features">
+    <div class="container">
+      <article class="feature reveal">
+        <div class="feature-copy">
+          <span class="feature-num num-before">01</span>
+          <h3>Is it a good buy? <em class="em-before">Know in seconds.</em></h3>
+          <p>Copilot looks the product up at other stores right now and gives you a straight answer: good to buy, cheaper elsewhere, or hold on.</p>
+          <ul class="ticks ticks-before">
+            <li>Prices at other stores today, with what you'd save</li>
+            <li>Buying here anyway? It tells you to ask for a price match</li>
+            <li>Recent checks are saved, so you can compare in the store</li>
+          </ul>
+        </div>
+        <div class="feature-media media-before"><div class="device"><img src="assets/screens/copilot_us.webp" alt="Copilot: Sony WH-1000XM6 at Best Buy for $399.99, good product but cheaper elsewhere: Amazon has it for $341.00" loading="lazy" width="600" height="1333"></div></div>
+      </article>
+
+      <article class="feature reveal">
+        <div class="feature-copy">
+          <span class="feature-num num-before">02</span>
+          <h3>Know the rules. <em class="em-before">Before you pay.</em></h3>
+          <p>How long you can return it if you buy today, whether the store refunds price drops, and what the manufacturer warranty covers, for the exact store you're buying from.</p>
+          <ul class="ticks ticks-before">
+            <li>Return window with the date, holiday extensions included</li>
+            <li>Price-drop refunds: how many days you'd get the difference</li>
+            <li>Warranty, plus the extra years your credit card adds</li>
+          </ul>
+        </div>
+        <div class="feature-media media-before"><div class="device"><img src="assets/screens/copilot_cover_us.webp" alt="Copilot: Best Buy refunds the difference for 46 days; warranty 12 months, 36 months with the Citi Strata Premier card" loading="lazy" width="600" height="1333"></div></div>
+      </article>
+
+      <article class="feature reveal">
+        <div class="feature-copy">
+          <span class="feature-num num-before">03</span>
+          <h3>Pay the way that <em class="em-before">protects you.</em></h3>
+          <p>Some cards add years of warranty or cover theft and damage. Copilot tells you which of your cards protects this purchase best, and which ways of paying add dispute rights.</p>
+          <ul class="ticks ticks-before">
+            <li>Your best card for this purchase, with what it adds</li>
+            <li>Purchase protection from cards and PayPal, explained</li>
+            <li>Safety recalls checked before you buy, not after</li>
+          </ul>
+        </div>
+        <div class="feature-media media-before"><div class="device"><img src="assets/screens/pay_us.webp" alt="Copilot how to pay: Citi Strata Premier adds 24 months of warranty and 90 days of damage and theft cover; no safety recalls found" loading="lazy" width="600" height="1333"></div></div>
+      </article>
+
+      <div class="ways-band reveal">
+        <h3>Start a check from anywhere</h3>
+        <div class="ways-grid">
+          <div class="way"><span class="tile-icon ti-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg></span><strong>Point the camera</strong><p>At the product, its box, the price label or the barcode.</p></div>
+          <div class="way"><span class="tile-icon ti-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg></span><strong>Share from a shopping app</strong><p>Tap Share on any product page and choose ReturnGuards.</p></div>
+          <div class="way"><span class="tile-icon ti-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span><strong>Paste a link or pick a photo</strong><p>A product link, or a photo you took in the store earlier.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="after" class="after-head chapter-head">
+    <div class="container after-grid">
+      <div class="after-visual reveal" aria-hidden="true">
+        <div class="device device-after-back"><img src="assets/screens/policy_us.webp" alt="" width="600" height="1333" loading="lazy"></div>
+        <div class="device device-after"><img src="assets/screens/today_us.webp" alt="" width="600" height="1333" loading="lazy"></div>
+        <div class="float float-money">
+          <span class="float-icon">$</span>
+          <div><small>Still protected</small><strong data-count="2377.74">$2,377.74</strong></div>
+        </div>
+      </div>
+      <div class="after-copy reveal">
+        <span class="chapter-tag tag-after">Part 2 · After you buy</span>
+        <h2>Every return and warranty.<br><span class="grad">Guarded for you.</span></h2>
+        <p class="lead">Every store has different rules and nobody remembers them. The receipt is in a drawer, the deadline was last Tuesday, and that's how money quietly disappears. ReturnGuards keeps track of all of it.</p>
+        <div class="mini-stats">
+          <div><strong>14<span>days</span></strong><p>to return most purchases at Apple</p></div>
+          <div><strong>15<span>days</span></strong><p>at Best Buy, unless a holiday extension applies</p></div>
+          <div><strong>90<span>days</span></strong><p>for most items at Target and Walmart</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="features features-after" aria-label="Return and warranty features">
+    <div class="container">
       <article class="feature reveal">
         <div class="feature-copy">
           <span class="feature-num">01</span>
@@ -214,34 +332,6 @@
         </div>
         <div class="feature-media"><div class="device"><img src="assets/screens/letter_us.webp" alt="Ready-written return email to Target" loading="lazy" width="600" height="1333"></div></div>
       </article>
-    </div>
-  </section>
-
-  <section id="copilot" class="copilot">
-    <div class="copilot-glow" aria-hidden="true"></div>
-    <div class="container copilot-grid">
-      <div class="copilot-copy reveal">
-        <span class="eyebrow eyebrow-light"><span class="pill-new">New</span> Copilot</span>
-        <h2>Ask before you buy.<br><span class="grad grad-light">Not after.</span></h2>
-        <p class="copilot-lead">Point your camera at a product, its price tag or barcode, or share it from any shopping app. In seconds Copilot tells you if it's a good buy, and how to protect it.</p>
-        <ul class="checks">
-          <li><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><div><strong>Cheaper elsewhere?</strong> Prices from other stores today, with what you'd save.</div></li>
-          <li><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></span><div><strong>Return window</strong> for that store, holiday extensions included.</div></li>
-          <li><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></span><div><strong>Warranty</strong> from the manufacturer, plus what your credit card adds.</div></li>
-          <li><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg></span><div><strong>Safety recalls</strong> checked against official recall records.</div></li>
-          <li><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><div><strong>How to pay</strong>: the card or method that protects this purchase best.</div></li>
-        </ul>
-        <div class="ways" aria-label="Ways to start a check">
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>Point the camera</span>
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Share a product link</span>
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Pick a photo</span>
-        </div>
-      </div>
-      <div class="copilot-visual reveal" aria-hidden="true">
-        <div class="device device-copilot"><img src="assets/screens/copilot_us.webp" alt="" width="600" height="1333" loading="lazy"></div>
-        <figure class="ui-card ui-card-pay"><img src="assets/screens/pay_us.webp" alt="" width="600" height="1333" loading="lazy"></figure>
-        <div class="float float-save"><span class="float-icon">%</span><div><small>Amazon has it for</small><strong>$58.99 less</strong></div></div>
-      </div>
     </div>
   </section>
 
@@ -366,12 +456,13 @@
     <div class="container">
       <div class="section-head center reveal">
         <span class="eyebrow">How it works</span>
-        <h2>Ten seconds of effort. Then it's on autopilot.</h2>
+        <h2>Ten seconds before you buy. Ten seconds after.<br>Then it's on autopilot.</h2>
       </div>
-      <div class="steps">
-        <div class="step reveal"><span class="step-num">1</span><h3>Add your receipts</h3><p>Snap a stack of paper receipts, share order emails, or let it find receipts in your photos.</p></div>
-        <div class="step reveal"><span class="step-num">2</span><h3>It finds the rules</h3><p>The store's real return window, holiday extensions, each item's warranty and your card's extras, verified for you.</p></div>
-        <div class="step reveal"><span class="step-num">3</span><h3>You get reminded</h3><p>Before every deadline, with the return already planned and the email already written.</p></div>
+      <div class="steps steps-4">
+        <div class="step reveal"><span class="step-num sn-before">1</span><h3>Check it</h3><p>Point Copilot at a product, or share it from a shopping app, before you pay.</p></div>
+        <div class="step reveal"><span class="step-num sn-before">2</span><h3>Buy smarter</h3><p>At the right price, at the right store, with the card that protects it best.</p></div>
+        <div class="step reveal"><span class="step-num">3</span><h3>Add the receipt</h3><p>Snap it, share the order email, or let it find receipts in your photos.</p></div>
+        <div class="step reveal"><span class="step-num">4</span><h3>It guards the rest</h3><p>Return window, warranty, recalls and price drops, with a reminder before every deadline.</p></div>
       </div>
     </div>
   </section>
@@ -434,9 +525,11 @@
     <div class="container">
       <div class="section-head center reveal"><span class="eyebrow">FAQ</span><h2>Questions, answered</h2></div>
       <div class="faq">
+        <details><summary>What is Copilot?</summary><p>Copilot checks a product before you buy it. Point your camera at the product, its price tag or barcode, pick a photo, or share a link from a shopping app. It shows prices at other stores, the return window, the warranty, any safety recalls and which way of paying protects you best. Prices are found online at that moment, so always check the store's page before you buy.</p></details>
+        <details><summary>Where does Copilot find prices?</summary><p>It searches online stores at the moment you check, for the country you're in, and shows each store and price it found. Prices change quickly and can differ in store, so always check the store's own page before you buy. Copilot links to it.</p></details>
+        <details><summary>How many Copilot checks do I get?</summary><p>Free includes 3 checks a month, Premium 15 and Premium+ unlimited. Until Premium launches, early users get every feature unlocked.</p></details>
         <details><summary>Which stores does it work with?</summary><p>Any store that gives you a receipt or an order confirmation: Target, Walmart, Best Buy, Amazon, Apple, Costco, The Home Depot, Nike and the small shop down the street. Return policies are looked up for the store and country you bought in, and franchises that set their own rules are flagged.</p></details>
         <details><summary>How accurate are the return policies?</summary><p>ReturnGuards first uses any policy printed on your receipt, then checks the store's own website and shows you the source link and when it was checked. If it can't verify a policy, it says so clearly instead of guessing. You can correct any policy, and it will remember that for the store.</p></details>
-        <details><summary>What is Copilot?</summary><p>Copilot checks a product before you buy it. Point your camera at the product, its price tag or barcode, pick a photo, or share a link from a shopping app. It shows prices at other stores, the return window, the warranty, any safety recalls and which way of paying protects you best. Prices are found online at that moment, so always check the store's page before you buy.</p></details>
         <details><summary>Does it work with Amazon and other online orders?</summary><p>Yes. Share an order confirmation email or PDF to ReturnGuards from Gmail, Outlook or your browser, or let it find order screenshots in your photos. Online orders get the same deadlines and reminders as in-store receipts, counted from the delivery date when the store's policy says so.</p></details>
         <details><summary>How do recall alerts work?</summary><p>ReturnGuards regularly checks what you bought against official safety recalls published by the U.S. Consumer Product Safety Commission. Only brand and product names are used for that check. When there's a match, it shows up in Today with a link to the official recall and what to do.</p></details>
         <details><summary>What happens to my photos and emails?</summary><p>When ReturnGuards looks for receipts in your photos, the search happens on your phone, and only the receipts you choose are uploaded. Emails and PDFs are only read when you share them to the app yourself. We never sell your data and show no ads. See our <a href="privacy-policy.html">privacy policy</a>.</p></details>
@@ -453,7 +546,7 @@
         <div class="cta-glow" aria-hidden="true"></div>
         <div>
           <span class="eyebrow eyebrow-light" data-live-text="Now on Google Play">Launching soon on Android</span>
-          <h2>Never lose money on a return again.</h2>
+          <h2>Buy smarter. Never lose money on a return again.</h2>
           <p data-live-text="Download ReturnGuards free and add your first receipt in seconds.">Be the first to know when ReturnGuards is live.</p>
           <form class="signup" data-signup novalidate>
             <label class="sr-only" for="signup-email">Email address</label>
@@ -483,7 +576,7 @@
         <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34">ReturnGuards</a>
         <p>Never miss a return or warranty again.</p>
       </div>
-      <div><h4>Product</h4><a href="#features">Features</a><a href="#copilot">Copilot</a><a href="#film">Watch the film</a><a href="pricing.html">Pricing</a><a href="#faq">FAQ</a></div>
+      <div><h4>Product</h4><a href="#before">Copilot: before you buy</a><a href="#after">After you buy</a><a href="#film">Watch the film</a><a href="pricing.html">Pricing</a><a href="#faq">FAQ</a></div>
       <div><h4>Help</h4><a href="support.html">Support</a><a href="support.html#delete-account">Delete your account</a><a href="mailto:o.snijders.os@gmail.com">Contact</a></div>
       <div><h4>Legal</h4><a href="privacy-policy.html">Privacy policy</a><a href="terms-of-service.html">Terms of service</a></div>
       <div class="legal">© 2026 ReturnGuards. Store and card names are trademarks of their owners and are used only to describe the purchases ReturnGuards reads; ReturnGuards is not affiliated with them. Recall data from the U.S. Consumer Product Safety Commission. Apple and App Store are trademarks of Apple Inc. Google Play is a trademark of Google LLC.</div>
