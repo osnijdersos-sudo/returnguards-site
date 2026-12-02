@@ -716,3 +716,6 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
 .store-row-eu { margin-top: 10px; }
 .store-row .region { font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--green-dark); background: var(--green-tint); padding: 4px 10px; border-radius: 999px; }
 @media (max-width: 560px) { .store-row { gap: 8px 20px; } .store-row .region { flex-basis: 100%; text-align: center; background: none; padding: 0; } }
+
+.stores p strong { color: var(--ink); }
+.stores .store-more { margin: 14px 0 0; font-size: .92rem; font-weight: 600; color: var(--slate); }
