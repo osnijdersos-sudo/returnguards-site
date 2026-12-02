@@ -1,7 +1,11 @@
 // Fill these in once the accounts exist; until then signup falls back to email.
 const CONFIG = {
-  buttondownUser: '',      // e.g. 'returnguard' -> posts to Buttondown's embed form
+  buttondownUser: '',      // e.g. 'returnguards' -> posts to Buttondown's embed form
   plausibleDomain: '',     // e.g. 'returnguards.com' -> loads Plausible analytics
+  // Set to true the day Google approves the app: every "Get early access" button and the
+  // Google Play badge then link to the store listing.
+  playLive: false,
+  playUrl: 'https://play.google.com/store/apps/details?id=com.returnguards.app',
 };
 
 if (CONFIG.plausibleDomain) {
@@ -10,6 +14,28 @@ if (CONFIG.plausibleDomain) {
   document.head.appendChild(s);
 }
 const track = (event) => { if (window.plausible) window.plausible(event); };
+
+// The app is live on Google Play: buttons and the badge go to the store listing.
+if (CONFIG.playLive) {
+  document.documentElement.classList.add('play-live');
+  document.querySelectorAll('[data-cta]').forEach((a) => {
+    a.href = CONFIG.playUrl; a.textContent = 'Get the app'; a.rel = 'noopener';
+    a.addEventListener('click', () => track('Store click'));
+  });
+  document.querySelectorAll('[data-store="play"]').forEach((badge) => {
+    const link = document.createElement('a');
+    link.className = 'store-badge'; link.href = CONFIG.playUrl; link.rel = 'noopener';
+    link.setAttribute('aria-label', 'Get ReturnGuards on Google Play');
+    link.innerHTML = badge.innerHTML;
+    link.addEventListener('click', () => track('Store click'));
+    badge.replaceWith(link);
+  });
+  document.querySelectorAll('[data-live-text]').forEach((el) => { el.textContent = el.dataset.liveText; });
+  document.querySelectorAll('[data-signup]').forEach((form) => {
+    form.parentElement.querySelector('[data-signup-note]')?.remove();
+    form.remove();
+  });
+}
 
 // Mobile menu
 const toggle = document.querySelector('.menu-toggle');
@@ -125,7 +151,7 @@ if (film) {
 // Share with a friend
 document.querySelectorAll('[data-share]').forEach((button) => {
   button.addEventListener('click', async () => {
-    const data = { title: 'ReturnGuard', text: 'This app tracks every return and warranty for you. You need this.', url: 'https://returnguards.com/' };
+    const data = { title: 'ReturnGuards', text: 'This app tracks every return and warranty for you. You need this.', url: 'https://returnguards.com/' };
     if (navigator.share) {
       try { await navigator.share(data); } catch (_) { /* dismissed */ }
       return;
@@ -155,7 +181,7 @@ document.querySelectorAll('[data-signup]').forEach((form) => {
     if (CONFIG.buttondownUser) {
       try {
         await fetch(`https://buttondown.com/api/emails/embed-subscribe/${CONFIG.buttondownUser}`, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ email }) });
-        note.textContent = "You're on the list! We'll email you the moment ReturnGuard is live."; note.className = 'signup-note ok';
+        note.textContent = "You're on the list! We'll email you the moment ReturnGuards is live."; note.className = 'signup-note ok';
         form.reset(); track('Signup');
       } catch (_) {
         note.textContent = 'Something went wrong. Please try again.'; note.className = 'signup-note err';
@@ -164,7 +190,7 @@ document.querySelectorAll('[data-signup]').forEach((form) => {
       return;
     }
     // No newsletter account yet: hand over to the visitor's email app.
-    window.location.href = `mailto:o.snijders.os@gmail.com?subject=${encodeURIComponent('ReturnGuard early access')}&body=${encodeURIComponent(`Please add ${email} to the early-access list.`)}`;
+    window.location.href = `mailto:o.snijders.os@gmail.com?subject=${encodeURIComponent('ReturnGuards early access')}&body=${encodeURIComponent(`Please add ${email} to the early-access list.`)}`;
     note.textContent = 'Thanks! Just press send in your email app.'; note.className = 'signup-note ok';
     button.disabled = false; track('Signup');
   });
