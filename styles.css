@@ -755,3 +755,14 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
 .extras li { background: var(--green-tint); color: var(--green-dark); font-weight: 600; font-size: .9rem; padding: 8px 16px; border-radius: 999px; }
 @media (max-width: 1040px) { .cards3 { grid-template-columns: minmax(0, 520px); justify-content: center; } }
 @media (max-width: 560px) { .cards-section { padding: 64px 0; } .card3 { padding: 24px 22px 0; } .peek { margin: auto -22px 0; padding: 18px 26px 0; height: 260px; } }
+/* Phone screenshots in the peeks: hide the device status bar (top 5.4% of a 1080x2400 screen). */
+.peek-phone img { margin-top: -12%; clip-path: inset(5.4% 0 0 0 round 18px 18px 0 0); border: 0; }
+@media (max-width: 560px) {
+  .card3 h3 { font-size: 1.2rem; }
+  .card3 > p { font-size: .95rem; }
+  .card3 .ticks li { font-size: .9rem; margin-bottom: 8px; }
+  .peek { padding: 16px 12px 0; height: 340px; }
+  .extras { gap: 8px; }
+  .extras li { font-size: .8rem; padding: 6px 12px; }
+}
+.peek-wide { height: auto; padding-bottom: 26px; }
