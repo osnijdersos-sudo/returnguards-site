@@ -736,3 +736,22 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
 @media (prefers-reduced-motion: reduce) { .nav-play, .film-dot { animation: none; } }
 
 .signup .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* Condensed feature cards: three per chapter, each with a peek at the real screen. */
+.cards-section { padding: 88px 0; }
+.cards-section.features-before { padding-top: 72px; }
+#after .section-head .chapter-tag { display: inline-flex; }
+.stores p { font-size: 1rem; margin: 0; }
+.cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: stretch; }
+.card3 { padding: 28px 28px 0; }
+.card3 .ticks { margin: 18px 0 24px; }
+.card3 .ticks li { font-size: .95rem; margin-bottom: 10px; }
+.peek { margin: auto -28px 0; height: 300px; overflow: hidden; background: var(--panel); border-top: 1px solid var(--line); padding: 22px 34px 0; }
+.peek img { width: 100%; height: auto; display: block; border-radius: 18px 18px 0 0; border: 1px solid var(--line); border-bottom: 0; box-shadow: 0 18px 40px -18px rgba(15, 23, 42, .3); }
+.peek-wide { display: flex; align-items: flex-start; }
+.peek-wide img { border-radius: 16px; border-bottom: 1px solid var(--line); }
+.cards-note { text-align: center; color: var(--slate); margin: 30px auto 0; max-width: 640px; }
+.extras { list-style: none; padding: 0; margin: 34px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.extras li { background: var(--green-tint); color: var(--green-dark); font-weight: 600; font-size: .9rem; padding: 8px 16px; border-radius: 999px; }
+@media (max-width: 1040px) { .cards3 { grid-template-columns: minmax(0, 520px); justify-content: center; } }
+@media (max-width: 560px) { .cards-section { padding: 64px 0; } .card3 { padding: 24px 22px 0; } .peek { margin: auto -22px 0; padding: 18px 26px 0; height: 260px; } }
