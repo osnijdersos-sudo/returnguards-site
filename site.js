@@ -8,7 +8,7 @@ const CONFIG = {
   umamiWebsiteId: 'ffbf2999-e051-4e19-8b00-eed4651413df',
   // Set to true the day Google approves the app: every "Get early access" button and the
   // Google Play badge then link to the store listing.
-  playLive: false,
+  playLive: true,
   playUrl: 'https://play.google.com/store/apps/details?id=com.returnguards.app',
 };
 
@@ -97,6 +97,9 @@ document.querySelectorAll('[data-billing]').forEach((button) => {
       small.textContent = small.dataset[`period${key}`];
     });
     document.querySelectorAll('[data-per-yearly]').forEach((el) => { el.textContent = el.dataset[`per${key}`]; });
+    document.querySelectorAll('[data-buy-link]').forEach((a) => {
+      a.href = `account.html?buy=${a.dataset.buyLink}&billing=${key.toLowerCase()}`;
+    });
   });
 });
 

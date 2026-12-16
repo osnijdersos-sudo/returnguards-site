@@ -49,6 +49,7 @@ $('[data-action="signout"]').addEventListener('click', () => signOut(auth));
 // --- Plan ---
 let unsubscribe = null;
 let entitlement = null;
+let planLoaded = false;
 
 function render() {
   const e = entitlement;
@@ -58,7 +59,7 @@ function render() {
   if (plan && e.canceling) note = `Cancelled: you keep it until ${date(e.endsAt)}.`;
   else if (plan && e.status === 'past_due') note = 'Your last payment didn\'t go through. Update your card to keep your plan.';
   else if (plan && e.renewsAt) note = `Renews on ${date(e.renewsAt)}.`;
-  else if (!plan && !selling) note = 'Early users get every feature unlocked in the app until Premium launches.';
+  else if (!plan) note = 'Free plan: 10 receipts and 3 Copilot checks a month.';
   field('planNote', note);
   if (plan === 'premium') note += ' Want Premium+ instead? Write to us from the Support page and we\'ll switch it, so you\'re never billed twice.';
   field('planNote', note.trim());
@@ -71,6 +72,7 @@ onAuthStateChanged(auth, (user) => {
   if (unsubscribe) unsubscribe();
   unsubscribe = null;
   entitlement = null;
+  planLoaded = false;
   say('');
   if (!user) return show('out');
   if (user.isAnonymous) {
@@ -82,11 +84,16 @@ onAuthStateChanged(auth, (user) => {
   render();
   unsubscribe = onSnapshot(doc(db, 'entitlements', user.uid), (snap) => {
     entitlement = snap.exists() ? snap.data() : null;
+    planLoaded = true;
     render();
   }, () => render());
 });
 
 // --- Checkout (Paddle) ---
+const params = new URLSearchParams(location.search);
+const wanted = ['premium', 'plus'].includes(params.get('buy')) ? params.get('buy') : null;
+if (params.get('billing') === 'monthly') $('[data-billing="monthly"]')?.click();
+
 function billing() {
   return $('[data-billing][aria-pressed="true"]')?.dataset.billing === 'monthly' ? 'Monthly' : 'Yearly';
 }
@@ -114,10 +121,10 @@ if (selling) {
   };
   document.head.appendChild(s);
 
-  $$('[data-buy]').forEach((b) => b.addEventListener('click', () => {
+  const openCheckout = (plan) => {
     const user = auth.currentUser;
     if (!user || !window.Paddle) return;
-    const priceId = cfg.paddle.prices[`${b.dataset.buy === 'plus' ? 'plus' : 'premium'}${billing()}`];
+    const priceId = cfg.paddle.prices[`${plan === 'plus' ? 'plus' : 'premium'}${billing()}`];
     if (!priceId) return say('This plan isn\'t available yet.', true);
     window.Paddle.Checkout.open({
       items: [{ priceId, quantity: 1 }],
@@ -125,7 +132,19 @@ if (selling) {
       customData: { uid: user.uid },
       settings: { displayMode: 'overlay', theme: 'light', allowLogout: false },
     });
-  }));
+  };
+  $$('[data-buy]').forEach((b) => b.addEventListener('click', () => openCheckout(b.dataset.buy)));
+
+  // Arriving from the pricing page (account.html?buy=plus&billing=monthly): open checkout once
+  // signed in and the plan is known, unless the account already has one.
+  if (wanted) {
+    const timer = setInterval(() => {
+      if (!window.Paddle || !auth.currentUser || !planLoaded) return;
+      clearInterval(timer);
+      history.replaceState(null, '', 'account.html');
+      if (!entitlement?.plan) openCheckout(wanted);
+    }, 300);
+  }
 }
 
 $('[data-action="portal"]').addEventListener('click', async (ev) => {
