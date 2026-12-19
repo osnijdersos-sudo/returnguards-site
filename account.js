@@ -5,9 +5,9 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/fireba
 import {
   getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword,
   sendPasswordResetEmail, signOut, updateProfile, reauthenticateWithPopup, reauthenticateWithCredential,
-  EmailAuthProvider,
+  EmailAuthProvider, signInWithCustomToken,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, doc, collection, getDocs, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { getFirestore, doc, collection, getDocs, getDoc, setDoc, updateDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
 
 const cfg = window.RG_CONFIG;
@@ -56,6 +56,22 @@ const errors = {
   'auth/unauthorized-domain': 'Signing in isn\'t enabled for this website yet.',
 };
 const explain = (e) => errors[e?.code] ?? 'Something went wrong. Please try again.';
+
+// ------------------------------------------------------------------ signed-in link from the app
+// The app opens account.html#login=<one-time code>&tab=<tab>. Swap the code for a sign-in token.
+const hashParams = new URLSearchParams(location.hash.slice(1));
+let pendingLogin = hashParams.get('login');
+if (pendingLogin) {
+  const tab = hashParams.get('tab') || 'overview';
+  history.replaceState(null, '', `${location.pathname}${location.search}#${tab}`);
+  call('webLoginRedeem', { code: pendingLogin })
+    .then(({ token }) => signInWithCustomToken(auth, token))
+    .catch(() => {
+      pendingLogin = null;
+      if (!auth.currentUser) show('out');
+      say('That sign-in link has expired. Open it again from the app, or sign in below.', true);
+    });
+}
 
 // ------------------------------------------------------------------ sign in
 $('[data-action="google"]').addEventListener('click', () => signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => say(explain(e), true)));
@@ -108,7 +124,8 @@ onAuthStateChanged(auth, (user) => {
   savings = [];
   loaded.clear();
   say('');
-  if (!user) return show('out');
+  if (!user) return pendingLogin ? show('loading') : show('out');
+  pendingLogin = null;
   if (user.isAnonymous) {
     signOut(auth);
     return show('out');
@@ -127,6 +144,7 @@ onAuthStateChanged(auth, (user) => {
     renderPlan();
   }, () => {}));
   loadPurchases(user.uid);
+  loadPrefs(user.uid);
 });
 
 // ------------------------------------------------------------------ profile
@@ -245,7 +263,7 @@ function renderPurchases() {
         : d < 0 ? `<span class="muted">${short(r.returnDeadline)}</span>`
           : `<span class="tag ${d <= 3 ? 'urgent' : d <= 7 ? 'soon' : 'ok'}">${short(r.returnDeadline)} · ${d}d</span>`;
     const w = warrantyEnd(r);
-    return `<tr><td><strong>${esc(r.store || 'Purchase')}</strong><small>${esc(itemText(r)).slice(0, 80)}</small></td>
+    return `<tr data-edit="${esc(r.id)}" tabindex="0" title="Edit"><td><strong>${esc(r.store || 'Purchase')}</strong><small>${esc(itemText(r)).slice(0, 80)}</small></td>
       <td>${short(r.purchaseDate)}</td><td class="num">${r.total ? money(Number(r.total), r.currency) : '–'}</td>
       <td>${ret}</td><td>${w ? (new Date(w) > new Date() ? short(w) : `<span class="muted">${short(w)}</span>`) : '–'}</td></tr>`;
   }).join('') || `<tr><td colspan="5" class="dash-empty">${receipts.length ? 'No purchases match.' : 'No purchases synced yet.'}</td></tr>`;
@@ -407,6 +425,130 @@ $('[data-form="delete"]').addEventListener('submit', async (ev) => {
     else say(explain(e), true);
   } finally {
     button.disabled = false;
+  }
+});
+
+// ------------------------------------------------------------------ edit a purchase
+// Writes straight to users/{uid}/receipts/{id} with a new modifiedAt, so the app takes the change the
+// next time it starts (its sync keeps whichever copy changed last) and re-plans its reminders.
+const dialog = $('[data-dialog="edit"]');
+const editForm = $('[data-form="edit"]');
+const dayValue = (iso) => (iso ? new Date(iso).toISOString().slice(0, 10) : '');
+const fromDay = (v, keepIso) => {
+  if (!v) return null;
+  if (keepIso && dayValue(keepIso) === v) return keepIso; // unchanged: keep the exact time the app stored
+  return new Date(`${v}T12:00:00`).toISOString();
+};
+let editing = null;
+
+function openEdit(id) {
+  const r = receipts.find((x) => x.id === id);
+  if (!r) return;
+  editing = r;
+  const f = editForm.elements;
+  f.store.value = r.store || '';
+  f.items.value = itemText(r);
+  f.total.value = r.total ?? '';
+  field('editCurrency', r.currency || 'USD');
+  f.purchaseDate.value = dayValue(r.purchaseDate);
+  f.returnDeadline.value = dayValue(r.returnDeadline);
+  f.warranty.value = dayValue(warrantyEnd(r));
+  f.status.value = ['return_pending', 'returned'].includes(r.status) ? r.status : 'active';
+  field('editMsg', '');
+  dialog.showModal();
+}
+$('[data-list="purchases"]').addEventListener('click', (ev) => {
+  const id = ev.target.closest('[data-edit]')?.dataset.edit;
+  if (id) openEdit(id);
+});
+$('[data-list="purchases"]').addEventListener('keydown', (ev) => {
+  const id = ev.target.closest('[data-edit]')?.dataset.edit;
+  if (id && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openEdit(id); }
+});
+$$('[data-action="closeEdit"]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+
+editForm.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const r = editing;
+  const f = editForm.elements;
+  const store = f.store.value.trim();
+  const total = Number(String(f.total.value).replace(',', '.'));
+  if (!store) return field('editMsg', 'Add the store name.');
+  if (!Number.isFinite(total) || total < 0) return field('editMsg', 'The total should be a number.');
+  if (!f.purchaseDate.value || !f.returnDeadline.value) return field('editMsg', 'Add the purchase date and return date.');
+  const now = new Date().toISOString();
+  const items = f.items.value.split(',').map((x) => x.trim()).filter(Boolean);
+  const changes = {
+    store,
+    items: items.length ? items : (r.items || []),
+    total,
+    purchaseDate: fromDay(f.purchaseDate.value, r.purchaseDate),
+    returnDeadline: fromDay(f.returnDeadline.value, r.returnDeadline),
+    modifiedAt: now,
+  };
+  // The field shows the latest warranty (store or manufacturer); only a changed date is written.
+  if (f.warranty.value !== dayValue(warrantyEnd(r))) {
+    changes.warrantyExpiration = fromDay(f.warranty.value);
+    if (!changes.warrantyExpiration) changes.manufacturerWarrantyExpiration = null;
+    changes.warrantyMonths = changes.warrantyExpiration
+      ? Math.max(0, Math.round((new Date(changes.warrantyExpiration) - new Date(changes.purchaseDate)) / (30.44 * DAY)))
+      : null;
+  }
+  const status = f.status.value === 'active' ? (r.status === 'resolved' ? 'resolved' : 'active') : f.status.value;
+  if (status !== (r.status || 'active')) {
+    changes.status = status;
+    changes.statusUpdatedAt = now;
+  }
+  const button = $('button[type="submit"]', editForm);
+  button.disabled = true;
+  try {
+    await updateDoc(doc(db, 'users', auth.currentUser.uid, 'receipts', r.id), changes);
+    Object.assign(r, changes);
+    dialog.close();
+    renderOverview();
+    renderPurchases();
+    say(`Saved. Your phone picks up the change the next time you open the app.`);
+  } catch {
+    field('editMsg', 'Couldn\'t save. Check your connection and try again.');
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// ------------------------------------------------------------------ weekly summary email
+const weeklyBox = $('[data-input="weekly"]');
+async function loadPrefs(uid) {
+  try {
+    const snap = await getDoc(doc(db, 'users', uid));
+    weeklyBox.checked = snap.exists() ? snap.data().weeklySummary !== false : true;
+  } catch {
+    weeklyBox.checked = true;
+  }
+}
+weeklyBox.addEventListener('change', async () => {
+  try {
+    await setDoc(doc(db, 'users', auth.currentUser.uid), { weeklySummary: weeklyBox.checked }, { merge: true });
+    say(weeklyBox.checked ? 'Weekly summary on.' : 'Weekly summary off. You won\'t get it anymore.');
+  } catch {
+    weeklyBox.checked = !weeklyBox.checked;
+    say('Couldn\'t save that. Try again.', true);
+  }
+});
+$('[data-action="weeklyPreview"]').addEventListener('click', async (ev) => {
+  const b = ev.currentTarget;
+  b.disabled = true;
+  try {
+    const { result } = await call('weeklySummaryPreview');
+    say({
+      email: `Sent to ${auth.currentUser.email}. Check your inbox.`,
+      nothing: 'Nothing is due in the next week or warranty ending this month, so there\'s nothing to send right now.',
+      'email-off': 'The weekly email is starting soon. Your setting is saved.',
+      'no-email': 'Your account has no email address to send to.',
+    }[result] || 'Done.', result === 'no-email');
+  } catch (e) {
+    say(e?.message === 'wait' ? 'Wait a minute before sending another preview.' : 'Couldn\'t send it right now.', true);
+  } finally {
+    b.disabled = false;
   }
 });
 

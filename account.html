@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261219a">
+  <link rel="stylesheet" href="styles.css?v=20261219b">
 </head>
 <body>
   <nav class="nav">
@@ -121,7 +121,34 @@
                   <tbody data-list="purchases"></tbody>
                 </table>
               </div>
-              <p class="fineprint">Purchases sync from the app when you're signed in there with this account. To add or change one, use the app.</p>
+              <p class="fineprint">Click a purchase to edit it or mark it returned. Changes reach your phone the next time you open the app. To add or delete purchases, use the app.</p>
+              <dialog class="dash-dialog" data-dialog="edit">
+                <form class="dash-edit" data-form="edit" novalidate>
+                  <div class="dash-card-head"><h3>Edit purchase</h3><button class="linkish" type="button" data-action="closeEdit" aria-label="Close">Close</button></div>
+                  <label>Store<input name="store" maxlength="80" required></label>
+                  <label>Items <small>separate with commas</small><input name="items" maxlength="400"></label>
+                  <div class="dash-edit-row">
+                    <label>Total <small data-field="editCurrency">USD</small><input name="total" inputmode="decimal"></label>
+                    <label>Bought on<input name="purchaseDate" type="date" required></label>
+                  </div>
+                  <div class="dash-edit-row">
+                    <label>Return by<input name="returnDeadline" type="date" required></label>
+                    <label>Warranty until<input name="warranty" type="date"></label>
+                  </div>
+                  <label>Status
+                    <select name="status">
+                      <option value="active">Keeping it / still deciding</option>
+                      <option value="return_pending">Return in progress</option>
+                      <option value="returned">Returned</option>
+                    </select>
+                  </label>
+                  <p class="account-msg bad" data-field="editMsg"></p>
+                  <div class="dash-row dash-edit-actions">
+                    <button class="btn btn-ghost btn-sm" type="button" data-action="closeEdit">Cancel</button>
+                    <button class="btn btn-primary btn-sm" type="submit">Save changes</button>
+                  </div>
+                </form>
+              </dialog>
             </section>
 
             <!-- Plan -->
@@ -222,6 +249,11 @@
                 <button class="linkish" type="button" data-action="password" hidden>Send me a password reset email</button>
               </div>
               <div class="dash-card">
+                <h3>Weekly summary email</h3>
+                <label class="dash-switch"><input type="checkbox" data-input="weekly" checked><span>Every Monday: returns closing that week, warranties ending soon and what you've saved. Only sent when something is coming up.</span></label>
+                <button class="linkish" type="button" data-action="weeklyPreview">Send me this week's summary now</button>
+              </div>
+              <div class="dash-card">
                 <h3>Your data</h3>
                 <p class="muted small">Download everything we have synced for you: purchases, savings and plan.</p>
                 <div class="dash-row">
@@ -258,8 +290,8 @@
       <div class="legal">© 2026 ReturnGuards, operated by All Your Ingredients, Podgorica, Montenegro. Google Play is a trademark of Google LLC.</div>
     </div>
   </footer>
-  <script src="site.js?v=20261219a" defer></script>
-  <script src="account-config.js?v=20261219a"></script>
-  <script type="module" src="account.js?v=20261219a"></script>
+  <script src="site.js?v=20261219b" defer></script>
+  <script src="account-config.js?v=20261219b"></script>
+  <script type="module" src="account.js?v=20261219b"></script>
 </body>
 </html>
