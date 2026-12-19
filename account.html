@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your account – ReturnGuards</title>
-  <meta name="description" content="Sign in to see your ReturnGuards plan, upgrade to Premium or manage your subscription.">
+  <meta name="description" content="Your ReturnGuards account: purchases, return deadlines, plan, invites, email receipts and settings.">
   <meta name="robots" content="noindex">
   <link rel="canonical" href="https://returnguards.com/account.html">
   <meta name="theme-color" content="#0b1220">
@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261216c">
+  <link rel="stylesheet" href="styles.css?v=20261219a">
 </head>
 <body>
   <nav class="nav">
@@ -34,7 +34,7 @@
 
   <main id="main">
   <section class="account">
-    <div class="container account-wrap">
+    <div class="container account-wrap" data-wrap>
       <div class="center">
         <span class="eyebrow">Your account</span>
         <h1 class="account-title">ReturnGuards account</h1>
@@ -62,55 +62,184 @@
 
       <!-- Signed in -->
       <div data-when="in" hidden>
-        <div class="account-card">
-          <div class="account-who">
-            <div><small>Signed in as</small><strong data-field="email"></strong></div>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="signout">Sign out</button>
-          </div>
-          <div class="account-plan">
-            <small>Your plan</small>
-            <strong data-field="plan">Free</strong>
-            <p data-field="planNote"></p>
-          </div>
-          <div class="account-actions">
-            <button class="btn btn-ghost" type="button" data-action="portal" hidden>Change card, invoices or cancel</button>
-          </div>
-          <p class="account-msg" data-msg role="status"></p>
-        </div>
+        <div class="dash">
+          <aside class="dash-side">
+            <div class="dash-me">
+              <span class="dash-avatar" data-field="initials">R</span>
+              <div><strong data-field="name"></strong><small data-field="email"></small></div>
+            </div>
+            <span class="dash-badge" data-field="planBadge">Free</span>
+            <nav class="dash-tabs" role="tablist" aria-label="Account sections">
+              <a href="#overview" role="tab" data-tab="overview">Overview</a>
+              <a href="#purchases" role="tab" data-tab="purchases">Purchases</a>
+              <a href="#plan" role="tab" data-tab="plan">Plan &amp; billing</a>
+              <a href="#invite" role="tab" data-tab="invite">Invite friends</a>
+              <a href="#email" role="tab" data-tab="email">Email receipts</a>
+              <a href="#settings" role="tab" data-tab="settings">Settings</a>
+            </nav>
+            <button class="linkish dash-signout" type="button" data-action="signout">Sign out</button>
+          </aside>
 
-        <div class="account-upgrade" data-when="upgrade">
-          <div class="center">
-            <h2 class="account-sub">Upgrade</h2>
-            <div class="billing-toggle" role="group" aria-label="Billing period">
-              <button type="button" data-billing="yearly" aria-pressed="true">Yearly <span class="save">save 37%</span></button>
-              <button type="button" data-billing="monthly" aria-pressed="false">Monthly</button>
-            </div>
+          <div class="dash-main">
+            <p class="account-msg dash-msg" data-msg role="status"></p>
+
+            <!-- Overview -->
+            <section class="dash-panel" data-panel="overview">
+              <h2 class="dash-h">Hi <span data-field="firstName">there</span></h2>
+              <p class="muted">Everything ReturnGuards is keeping an eye on for you. Add and edit purchases in the app.</p>
+              <div class="dash-stats">
+                <div class="dash-stat"><small>Returns still open</small><strong data-field="openReturns">–</strong><span data-field="openReturnsNote"></span></div>
+                <div class="dash-stat"><small>Under warranty</small><strong data-field="warranties">–</strong><span data-field="warrantiesNote"></span></div>
+                <div class="dash-stat"><small>Value protected</small><strong data-field="protected">–</strong><span>returns + warranties</span></div>
+                <div class="dash-stat good"><small>Money saved</small><strong data-field="saved">–</strong><span data-field="savedNote">refunds and price drops</span></div>
+              </div>
+              <div class="dash-card">
+                <div class="dash-card-head"><h3>Coming up</h3><a href="#purchases" data-tab-link="purchases">All purchases</a></div>
+                <ul class="dash-list" data-list="upcoming"></ul>
+              </div>
+              <div class="dash-card dash-promo" data-when="promo">
+                <div><h3>Get free Copilot checks</h3><p>Invite a friend and you both get <strong>5 extra checks</strong>.</p></div>
+                <a class="btn btn-primary btn-sm" href="#invite" data-tab-link="invite">Invite friends</a>
+              </div>
+            </section>
+
+            <!-- Purchases -->
+            <section class="dash-panel" data-panel="purchases" hidden>
+              <div class="dash-card-head"><h2 class="dash-h">Purchases</h2><span class="muted" data-field="purchaseCount"></span></div>
+              <div class="dash-tools">
+                <input type="search" placeholder="Search store or item" data-input="search" aria-label="Search purchases">
+                <div class="dash-chips" role="group" aria-label="Filter">
+                  <button type="button" data-filter="all" aria-pressed="true">All</button>
+                  <button type="button" data-filter="open" aria-pressed="false">Return open</button>
+                  <button type="button" data-filter="warranty" aria-pressed="false">Under warranty</button>
+                  <button type="button" data-filter="done" aria-pressed="false">Returned</button>
+                </div>
+              </div>
+              <div class="dash-table-wrap">
+                <table class="dash-table">
+                  <thead><tr><th>Store</th><th>Bought</th><th class="num">Total</th><th>Return by</th><th>Warranty until</th></tr></thead>
+                  <tbody data-list="purchases"></tbody>
+                </table>
+              </div>
+              <p class="fineprint">Purchases sync from the app when you're signed in there with this account. To add or change one, use the app.</p>
+            </section>
+
+            <!-- Plan -->
+            <section class="dash-panel" data-panel="plan" hidden>
+              <h2 class="dash-h">Plan &amp; billing</h2>
+              <div class="dash-card">
+                <div class="account-plan">
+                  <small>Your plan</small>
+                  <strong data-field="plan">Free</strong>
+                  <p data-field="planNote"></p>
+                </div>
+                <div class="dash-meter" data-when="copilotBonus" hidden><small>Extra Copilot checks from invites</small><strong data-field="bonus">0</strong></div>
+                <div class="account-actions">
+                  <button class="btn btn-ghost" type="button" data-action="portal" hidden>Change card, invoices or cancel</button>
+                </div>
+              </div>
+              <div class="account-upgrade" data-when="upgrade">
+                <div class="center">
+                  <h2 class="account-sub">Upgrade</h2>
+                  <div class="billing-toggle" role="group" aria-label="Billing period">
+                    <button type="button" data-billing="yearly" aria-pressed="true">Yearly <span class="save">save 37%</span></button>
+                    <button type="button" data-billing="monthly" aria-pressed="false">Monthly</button>
+                  </div>
+                </div>
+                <div class="plans account-plans">
+                  <div class="plan featured">
+                    <h3>Premium</h3>
+                    <div class="price" data-price-yearly="$29.99" data-price-monthly="$3.99"><span class="amount">$29.99</span> <small data-period-yearly="/ year" data-period-monthly="/ month">/ year</small></div>
+                    <ul>
+                      <li>15 Copilot checks a month</li>
+                      <li>Unlimited receipts and batch scanning</li>
+                      <li>Finds receipts in your photos and order emails</li>
+                      <li>PDF spending and protection reports</li>
+                    </ul>
+                    <button class="btn btn-primary" type="button" data-buy="premium">Start 7-day free trial</button>
+                  </div>
+                  <div class="plan plus">
+                    <h3>Premium+</h3>
+                    <div class="price" data-price-yearly="$59.99" data-price-monthly="$7.99"><span class="amount">$59.99</span> <small data-period-yearly="/ year" data-period-monthly="/ month">/ year</small></div>
+                    <ul>
+                      <li><strong>Unlimited Copilot</strong></li>
+                      <li>Early access to new money-saving features</li>
+                      <li>Everything in Premium</li>
+                    </ul>
+                    <button class="btn btn-ghost" type="button" data-buy="plus">Start 7-day free trial</button>
+                  </div>
+                </div>
+                <p class="fineprint center" data-when="soon">Paid plans open soon.</p>
+                <p class="fineprint center" data-when="selling" hidden>Prices in US dollars; local taxes are added at checkout where they apply. Payments are handled by Paddle.com, our reseller and merchant of record, which also handles invoices and refunds. The first 7 days are free for new subscribers; cancel before then and you pay nothing. Subscriptions renew automatically; cancel anytime here. Full refund within 14 days of any payment (<a href="refund-policy.html">refund policy</a>). Premium unlocks in the app within a minute: sign in under Account in the app with this same account.</p>
+              </div>
+            </section>
+
+            <!-- Invite -->
+            <section class="dash-panel" data-panel="invite" hidden>
+              <h2 class="dash-h">Invite friends</h2>
+              <div class="dash-card dash-invite">
+                <p>When a friend signs up with your code, you <strong>both get 5 extra Copilot checks</strong>.</p>
+                <div class="dash-code"><span data-field="inviteCode">······</span><button class="btn btn-ghost btn-sm" type="button" data-copy="inviteCode">Copy</button></div>
+                <div class="dash-row">
+                  <input readonly data-field-value="inviteLink" aria-label="Invite link">
+                  <button class="btn btn-primary btn-sm" type="button" data-action="shareInvite">Share link</button>
+                </div>
+                <p class="muted" data-field="inviteStats"></p>
+              </div>
+            </section>
+
+            <!-- Email receipts -->
+            <section class="dash-panel" data-panel="email" hidden>
+              <h2 class="dash-h">Email receipts</h2>
+              <p class="muted">Forward order confirmations and e-receipts. They show up in the app, ready to save.</p>
+              <div class="dash-card">
+                <h3>Your private address</h3>
+                <p class="muted small">Works from any email account. Keep it to yourself.</p>
+                <div class="dash-code dash-code-sm"><span data-field="inboxAddress">Loading…</span><button class="btn btn-ghost btn-sm" type="button" data-copy="inboxAddress">Copy</button></div>
+                <button class="linkish" type="button" data-action="rotateInbox">Getting spam? Get a new address</button>
+              </div>
+              <div class="dash-card">
+                <h3>Or use <span data-field="sharedAddress">receipts@returnguards.com</span></h3>
+                <p class="muted small">Easier to remember, but only works from these addresses:</p>
+                <ul class="dash-list" data-list="senders"></ul>
+              </div>
+            </section>
+
+            <!-- Settings -->
+            <section class="dash-panel" data-panel="settings" hidden>
+              <h2 class="dash-h">Settings</h2>
+              <div class="dash-card">
+                <h3>Profile</h3>
+                <form class="dash-form" data-form="profile">
+                  <label>Name<input name="name" autocomplete="name" maxlength="60"></label>
+                  <button class="btn btn-ghost btn-sm" type="submit">Save name</button>
+                </form>
+                <dl class="dash-facts">
+                  <dt>Email</dt><dd data-field="email"></dd>
+                  <dt>Signs in with</dt><dd data-field="providers"></dd>
+                  <dt>Member since</dt><dd data-field="since"></dd>
+                </dl>
+                <button class="linkish" type="button" data-action="password" hidden>Send me a password reset email</button>
+              </div>
+              <div class="dash-card">
+                <h3>Your data</h3>
+                <p class="muted small">Download everything we have synced for you: purchases, savings and plan.</p>
+                <div class="dash-row">
+                  <button class="btn btn-ghost btn-sm" type="button" data-action="exportCsv">Purchases (CSV, for Excel)</button>
+                  <button class="btn btn-ghost btn-sm" type="button" data-action="exportJson">Everything (JSON)</button>
+                </div>
+              </div>
+              <div class="dash-card dash-danger">
+                <h3>Delete account</h3>
+                <p class="muted small">Permanently deletes your account, purchases, receipt photos, emailed receipts and invite rewards. This can't be undone. Purchases saved only on your phone stay there until you uninstall the app.</p>
+                <form class="dash-form" data-form="delete">
+                  <label data-when="needsPassword" hidden>Your password<input name="password" type="password" autocomplete="current-password"></label>
+                  <label>Type DELETE to confirm<input name="confirm" autocomplete="off" spellcheck="false"></label>
+                  <button class="btn btn-danger btn-sm" type="submit">Delete my account</button>
+                </form>
+              </div>
+            </section>
           </div>
-          <div class="plans account-plans">
-            <div class="plan featured">
-              <h3>Premium</h3>
-              <div class="price" data-price-yearly="$29.99" data-price-monthly="$3.99"><span class="amount">$29.99</span> <small data-period-yearly="/ year" data-period-monthly="/ month">/ year</small></div>
-              <ul>
-                <li>15 Copilot checks a month</li>
-                <li>Unlimited receipts and batch scanning</li>
-                <li>Finds receipts in your photos and order emails</li>
-                <li>PDF spending and protection reports</li>
-              </ul>
-              <button class="btn btn-primary" type="button" data-buy="premium">Start 7-day free trial</button>
-            </div>
-            <div class="plan plus">
-              <h3>Premium+</h3>
-              <div class="price" data-price-yearly="$59.99" data-price-monthly="$7.99"><span class="amount">$59.99</span> <small data-period-yearly="/ year" data-period-monthly="/ month">/ year</small></div>
-              <ul>
-                <li><strong>Unlimited Copilot</strong></li>
-                <li>Early access to new money-saving features</li>
-                <li>Everything in Premium</li>
-              </ul>
-              <button class="btn btn-ghost" type="button" data-buy="plus">Start 7-day free trial</button>
-            </div>
-          </div>
-          <p class="fineprint center" data-when="soon">Paid plans open soon.</p>
-          <p class="fineprint center" data-when="selling" hidden>Prices in US dollars; local taxes are added at checkout where they apply. Payments are handled by Paddle.com, our reseller and merchant of record, which also handles invoices and refunds. The first 7 days are free for new subscribers; cancel before then and you pay nothing. Subscriptions renew automatically; cancel anytime here. Full refund within 14 days of any payment (<a href="refund-policy.html">refund policy</a>). Premium unlocks in the app within a minute: sign in under Account in the app with this same account.</p>
         </div>
       </div>
     </div>
@@ -129,8 +258,8 @@
       <div class="legal">© 2026 ReturnGuards, operated by All Your Ingredients, Podgorica, Montenegro. Google Play is a trademark of Google LLC.</div>
     </div>
   </footer>
-  <script src="site.js?v=20261216c" defer></script>
-  <script src="account-config.js?v=20261216c"></script>
-  <script type="module" src="account.js?v=20261216c"></script>
+  <script src="site.js?v=20261219a" defer></script>
+  <script src="account-config.js?v=20261219a"></script>
+  <script type="module" src="account.js?v=20261219a"></script>
 </body>
 </html>
