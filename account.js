@@ -65,11 +65,14 @@ if (pendingLogin) {
   const tab = hashParams.get('tab') || 'overview';
   history.replaceState(null, '', `${location.pathname}${location.search}#${tab}`);
   call('webLoginRedeem', { code: pendingLogin })
-    .then(({ token }) => signInWithCustomToken(auth, token))
-    .catch(() => {
+    .then(({ token }) => signInWithCustomToken(auth, token).catch((e) => { throw Object.assign(e, { step: 'signin' }); }))
+    .catch((e) => {
+      console.warn('App sign-in link failed', e?.step || 'redeem', e?.code, e?.message);
       pendingLogin = null;
       if (!auth.currentUser) show('out');
-      say('That sign-in link has expired. Open it again from the app, or sign in below.', true);
+      say(e?.step === 'signin'
+        ? `Couldn't sign you in automatically (${e.code || 'error'}). Sign in below.`
+        : 'That sign-in link has expired. Open it again from the app, or sign in below.', true);
     });
 }
 
