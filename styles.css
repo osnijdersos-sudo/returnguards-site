@@ -910,3 +910,22 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
   .dash-table td:first-child { min-width: 0; }
   .dash-table th, .dash-table td { padding: 12px 10px; }
 }
+
+/* Account button in the menu */
+.nav-links a.nav-account { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; margin: -7px 0; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 600; background: #fff; }
+.nav-links a.nav-account:hover, .nav-links a.nav-account[aria-current] { border-color: var(--ink); }
+.nav-links a.nav-account svg { color: var(--green-dark); }
+.nav-links:has(.nav-account) { align-items: center; }
+@media (max-width: 960px) { .nav-links a.nav-account { margin: 4px 0 0; align-self: flex-start; padding: 10px 18px; } }
+.nav-links a, .nav .btn { white-space: nowrap; }
+.nav-links { padding-left: 24px; }
+@media (max-width: 1400px) { .nav-links { gap: 18px; } }
+/* With the Account button the full menu needs ~1180px; below that use the menu button. */
+@media (max-width: 1180px) {
+  .nav-links { display: none; position: absolute; top: 70px; left: 0; right: 0; background: #fff; flex-direction: column; align-items: flex-start !important; padding: 18px 24px 24px; border-bottom: 1px solid var(--line); gap: 16px; box-shadow: var(--shadow); }
+  .nav-links.open { display: flex; }
+  .nav-links a { font-size: 1.05rem; }
+  .menu-toggle { display: block; }
+  .nav .btn { margin-left: 12px; }
+  .nav-links a.nav-account { margin: 4px 0 0; padding: 10px 18px; }
+}
