@@ -45,10 +45,46 @@ document.querySelectorAll('.faq details').forEach((d) => d.addEventListener('tog
 // The app is live on Google Play: buttons and the badge go to the store listing.
 if (CONFIG.playLive) {
   document.documentElement.classList.add('play-live');
+  const PLAY_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3.6 1.8c-.3.3-.4.7-.4 1.2v18c0 .5.1.9.4 1.2l9.9-10.2L3.6 1.8Zm11.2 11.5 2.9 3-11.6 6.6c-.3.2-.6.2-.9.2l9.6-9.8Zm0-2.6L5.2.9c.3 0 .6 0 .9.2l11.6 6.6-2.9 3Zm4.1 4.2-3.1-3 3.1-3.1 3.2 1.8c.9.5.9 1.9 0 2.4l-3.2 1.9Z"/></svg>';
   document.querySelectorAll('[data-cta]').forEach((a) => {
-    a.href = CONFIG.playUrl; a.textContent = 'Get the app'; a.rel = 'noopener';
+    a.href = CONFIG.playUrl; a.rel = 'noopener';
+    // Big buttons say where the app is, with the Play logo people recognise; small ones stay short.
+    if (a.classList.contains('btn-lg')) {
+      a.classList.add('btn-play');
+      a.innerHTML = `${PLAY_ICON}<span><small>Get it free on</small><strong>Google Play</strong></span>`;
+    } else {
+      a.textContent = a.closest('.nav') ? 'Get the app' : 'Get the app, free';
+    }
     a.addEventListener('click', () => track('Store click'));
   });
+
+  // Phones: a bar at the bottom of every page, so getting the app is always one tap away. On the
+  // home page it appears once the hero's own button has scrolled away. Not on iPhones (Android only).
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!ios && !sessionStorage.getItem('appbarClosed') && !document.querySelector('section.account')) {
+    const bar = document.createElement('div');
+    bar.className = 'app-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Get the app');
+    bar.innerHTML = `<img src="assets/logo.svg" alt="" width="40" height="40">
+      <div class="app-bar-text"><strong>ReturnGuards</strong><span>Free on Google Play</span></div>
+      <a class="btn btn-primary" href="${CONFIG.playUrl}" rel="noopener">Get the app</a>
+      <button class="app-bar-close" type="button" aria-label="Close">×</button>`;
+    bar.querySelector('a').addEventListener('click', () => track('Store click', { where: 'app bar' }));
+    bar.querySelector('button').addEventListener('click', () => {
+      sessionStorage.setItem('appbarClosed', '1');
+      bar.remove();
+      document.body.classList.remove('has-app-bar');
+    });
+    document.body.appendChild(bar);
+    document.body.classList.add('has-app-bar');
+    const heroCta = document.querySelector('.hero [data-cta]');
+    if (heroCta && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => bar.classList.toggle('shown', !e.isIntersecting)).observe(heroCta);
+    } else {
+      bar.classList.add('shown');
+    }
+  }
   document.querySelectorAll('[data-store="play"]').forEach((badge) => {
     const link = document.createElement('a');
     link.className = 'store-badge'; link.href = CONFIG.playUrl; link.rel = 'noopener';
