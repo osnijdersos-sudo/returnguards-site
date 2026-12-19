@@ -905,3 +905,8 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
 .dash-switch { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0 12px; color: var(--slate); font-size: .92rem; cursor: pointer; }
 .dash-switch input { width: 20px; height: 20px; accent-color: var(--green); flex: none; margin-top: 2px; }
 @media (max-width: 480px) { .dash-edit-row { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .dash-table th:nth-child(2), .dash-table td:nth-child(2), .dash-table th:nth-child(5), .dash-table td:nth-child(5) { display: none; }
+  .dash-table td:first-child { min-width: 0; }
+  .dash-table th, .dash-table td { padding: 12px 10px; }
+}

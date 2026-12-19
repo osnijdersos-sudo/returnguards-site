@@ -433,7 +433,12 @@ $('[data-form="delete"]').addEventListener('submit', async (ev) => {
 // next time it starts (its sync keeps whichever copy changed last) and re-plans its reminders.
 const dialog = $('[data-dialog="edit"]');
 const editForm = $('[data-form="edit"]');
-const dayValue = (iso) => (iso ? new Date(iso).toISOString().slice(0, 10) : '');
+// Local calendar day (the app stores local times), as yyyy-mm-dd for <input type="date">.
+const dayValue = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 const fromDay = (v, keepIso) => {
   if (!v) return null;
   if (keepIso && dayValue(keepIso) === v) return keepIso; // unchanged: keep the exact time the app stored
