@@ -9,7 +9,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, collection, getDocs, getDoc, setDoc, updateDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
-import { initReceipts } from './receipts.js?v=20261221a';
+import { initReceipts } from './receipts.js?v=20261221b';
 
 const cfg = window.RG_CONFIG;
 const app = initializeApp(cfg.firebase);

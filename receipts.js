@@ -5,7 +5,7 @@
 // Reading a receipt uses the app's prompt and schema (lib/services/gemini_service.dart); the return
 // window follows lib/services/policy_engine.dart (printed on the receipt > the store's published
 // policy > estimate, with the EU/UK 14-day minimum for online orders).
-import { doc, setDoc, updateDoc, deleteDoc, arrayUnion, serverTimestamp, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { doc, setDoc, updateDoc, deleteDoc, arrayUnion, serverTimestamp, onSnapshot, getDocFromServer } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 import { httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
 
@@ -220,8 +220,8 @@ export function initReceipts(ctx) {
       $('[data-qr]').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
       field('qrStatus', 'Waiting for your phone…');
       const seen = new Set();
-      handoff = { id, seen, unsub: null };
-      handoff.unsub = onSnapshot(doc(db, 'handoffs', id), async (snap) => {
+      handoff = { id, seen, unsub: null, poll: null };
+      const onUpdate = async (snap) => {
         if (!snap.exists()) return;
         const d = snap.data();
         if (d.opened && !(d.files || []).length) field('qrStatus', 'Phone connected. Take the photo now.');
@@ -237,7 +237,11 @@ export function initReceipts(ctx) {
             field('qrStatus', 'That photo didn\'t come through. Try sending it again.');
           }
         }
-      }, () => field('qrStatus', 'Lost the connection. Close this and try again.'));
+      };
+      const docRef = doc(db, 'handoffs', id);
+      handoff.unsub = onSnapshot(docRef, onUpdate, () => {});
+      // Live updates can stall (sleeping laptop, flaky Wi-Fi, a background tab): also look every 4 seconds.
+      handoff.poll = setInterval(() => getDocFromServer(docRef).then(onUpdate).catch(() => {}), 4000);
     } catch (e) {
       field('qrStatus', e?.message === 'too-many' ? 'Too many open codes. Wait 15 minutes and try again.' : 'Couldn\'t get a code right now. Try again.');
     }
@@ -245,6 +249,7 @@ export function initReceipts(ctx) {
   function endHandoff() {
     if (!handoff) return;
     handoff.unsub?.();
+    clearInterval(handoff.poll);
     call('handoffFiles', { id: handoff.id, close: true }, 20000).catch(() => {});
     handoff = null;
   }
