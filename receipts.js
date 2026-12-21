@@ -1,5 +1,6 @@
 // Receipts on the website: add one (photo, PDF, the phone's camera through a QR code, or typed in),
-// see one (photo, items, return policy, warranty), the returns-desk view, mark returned, delete.
+// see one (photo, items, return policy, warranty), the returns-desk view, delete. Returns, refunds,
+// price drops and card benefits inside a purchase come from help.js (ctx.extras / ctx.onExtra).
 // Receipts are written in the app's own format to users/{uid}/receipts/{id} (photo in Storage at
 // receipts/{uid}/{id}.jpg|pdf), so the app picks them up at its next start like any synced receipt.
 // Reading a receipt uses the app's prompt and schema (lib/services/gemini_service.dart); the return
@@ -629,6 +630,7 @@ export function initReceipts(ctx) {
             ${r.cardLast4 ? `<dt>Paid with</dt><dd>${esc(r.cardNetwork || 'Card')} ···· ${esc(r.cardLast4)}</dd>` : ''}
           </dl>
           <ul class="detail-items">${(r.items || []).map((it, i) => `<li><span>${esc(it)}</span>${prices ? `<span>${money(Number(prices[i]), r.currency)}</span>` : ''}</li>`).join('')}</ul>
+          <div class="detail-help">${ctx.extras ? ctx.extras(r) : ''}</div>
           <h4>Return ${retTag}</h4>
           <p>${r.returnDeadline ? `Return by <strong>${short(r.returnDeadline)}</strong>.` : ''} ${esc(r.returnPolicySummary || '')}</p>
           ${r.returnConditions ? `<p class="muted small">${esc(r.returnConditions)}</p>` : ''}
@@ -644,15 +646,21 @@ export function initReceipts(ctx) {
         </div>
       </div>
       <div class="dash-row detail-actions">
-        <button class="btn btn-primary btn-sm" type="button" data-d="counter">Show at the returns desk</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-d="counter">Show at the returns desk</button>
         <button class="btn btn-ghost btn-sm" type="button" data-d="edit">Edit</button>
-        <button class="btn btn-ghost btn-sm" type="button" data-d="status">${isDone(r) ? 'Not returned after all' : 'Mark as returned'}</button>
         <button class="linkish danger" type="button" data-d="delete">Delete</button>
       </div>`;
     if (!detail.open) detail.showModal();
   }
   detail.addEventListener('close', () => { openId = null; });
   detail.addEventListener('click', async (ev) => {
+    const extra = ev.target.closest('[data-h]')?.dataset.h;
+    if (extra) {
+      ev.preventDefault();
+      const r = ctx.receipts().find((x) => x.id === openId);
+      if (r) ctx.onExtra?.(extra, r);
+      return;
+    }
     const act = ev.target.closest('[data-d]')?.dataset.d;
     if (!act) { if (ev.target === detail) detail.close(); return; }
     const r = ctx.receipts().find((x) => x.id === openId);
@@ -711,5 +719,5 @@ ${img && !isPdf ? `<img src="${esc(img)}" alt="Original receipt">` : ''}
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
-  return { openAdd, openDetail, renderAllowance };
+  return { openAdd, openDetail, renderAllowance, counterView };
 }

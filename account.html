@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261221f">
+  <link rel="stylesheet" href="styles.css?v=20261222b">
 </head>
 <body>
   <nav class="nav">
@@ -74,6 +74,7 @@
             <nav class="dash-tabs" role="tablist" aria-label="Account sections">
               <a href="#overview" role="tab" data-tab="overview">Overview</a>
               <a href="#purchases" role="tab" data-tab="purchases">Purchases</a>
+              <a href="#money" role="tab" data-tab="money">Money back</a>
               <a href="#plan" role="tab" data-tab="plan">Plan &amp; billing</a>
               <a href="#invite" role="tab" data-tab="invite">Invite friends</a>
               <a href="#email" role="tab" data-tab="email">Email receipts</a>
@@ -133,6 +134,41 @@
               </div>
               <p class="fineprint">Click a purchase to see the receipt, edit it or mark it returned. Changes reach your phone the next time you open the app.</p>
 
+            </section>
+
+            <!-- Money back -->
+            <section class="dash-panel" data-panel="money" hidden>
+              <div class="dash-head">
+                <div>
+                  <h2 class="dash-h">Money back</h2>
+                  <p class="muted">Price drops you can claim, what your cards add, and everything you got back.</p>
+                </div>
+              </div>
+              <div class="dash-stats three">
+                <div class="dash-stat good"><small>Money saved</small><strong data-field="saved">–</strong><span data-field="savedNote">refunds and price drops</span></div>
+                <div class="dash-stat"><small>Price drops to claim</small><strong data-field="dropCount">–</strong><span>the store's own price went down</span></div>
+                <div class="dash-stat"><small>Prices we're watching</small><strong data-field="watchCount">–</strong><span>checked every day</span></div>
+              </div>
+              <div class="dash-card">
+                <div class="dash-card-head"><h3>Price drops</h3></div>
+                <p class="muted small">Many stores refund the difference if their price drops soon after you buy. We check the price every day while you can still claim, and write the request for you.</p>
+                <ul class="dash-list" data-list="drops"></ul>
+              </div>
+              <div class="dash-card">
+                <div class="dash-card-head"><h3>Your cards</h3></div>
+                <p class="muted small">Many credit cards add a year of warranty, or refund items a store won't take back. Add yours and we show what each purchase gets. We only keep the card's name and last 4 digits, never the card number.</p>
+                <ul class="dash-list card-list" data-list="cards"></ul>
+                <form class="card-form" data-form="card" novalidate>
+                  <input name="name" maxlength="80" placeholder="Card name, like Chase Sapphire Preferred" aria-label="Card name">
+                  <input name="last4" maxlength="4" inputmode="numeric" placeholder="Last 4 digits" aria-label="Last 4 digits">
+                  <button class="btn btn-primary btn-sm" type="submit">Look up benefits</button>
+                </form>
+                <p class="account-msg small" data-field="cardMsg"></p>
+              </div>
+              <div class="dash-card">
+                <div class="dash-card-head"><h3>What you got back</h3></div>
+                <ul class="dash-list" data-list="savings"></ul>
+              </div>
             </section>
 
             <!-- Plan -->
@@ -261,6 +297,9 @@
     </div>
   </section>
   <!-- Dialogs: outside the tabs, so they open from any tab -->
+              <dialog class="dash-dialog" data-dialog="help">
+                <div class="add-wrap" data-help></div>
+              </dialog>
               <!-- Add a receipt -->
               <dialog class="dash-dialog dash-dialog-wide" data-dialog="add">
                 <div class="add-wrap">
@@ -396,6 +435,6 @@
   <script src="site.js?v=20261221a" defer></script>
   <script src="account-config.js?v=20261219d"></script>
   <script src="assets/vendor/qrcode.js?v=1.4.4"></script>
-  <script type="module" src="account.js?v=20261221d"></script>
+  <script type="module" src="account.js?v=20261222a"></script>
 </body>
 </html>

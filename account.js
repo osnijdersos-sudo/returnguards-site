@@ -9,7 +9,8 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, collection, getDocs, getDoc, setDoc, updateDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
-import { initReceipts } from './receipts.js?v=20261221c';
+import { initReceipts } from './receipts.js?v=20261222a';
+import { initHelp } from './help.js?v=20261222a';
 
 const cfg = window.RG_CONFIG;
 const app = initializeApp(cfg.firebase);
@@ -117,7 +118,7 @@ $('[data-action="reset"]').addEventListener('click', () => {
 $$('[data-action="signout"]').forEach((b) => b.addEventListener('click', () => signOut(auth)));
 
 // ------------------------------------------------------------------ tabs
-const TABS = ['overview', 'purchases', 'plan', 'invite', 'email', 'settings'];
+const TABS = ['overview', 'purchases', 'money', 'plan', 'invite', 'email', 'settings'];
 const loaded = new Set();
 function openTab(name, push = true) {
   if (!TABS.includes(name)) name = 'overview';
@@ -219,6 +220,7 @@ async function loadPurchases(uid) {
     const [rs, ss] = await Promise.all([
       getDocs(collection(db, 'users', uid, 'receipts')),
       getDocs(collection(db, 'users', uid, 'savings')).catch(() => ({ docs: [] })),
+      help.load(uid).catch(() => {}),
     ]);
     if (auth.currentUser?.uid !== uid) return;
     receipts = rs.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.purchaseDate).localeCompare(String(a.purchaseDate)));
@@ -228,6 +230,8 @@ async function loadPurchases(uid) {
   }
   renderOverview();
   renderPurchases();
+  help.renderTab();
+  help.sync().catch(() => {});
 }
 
 /** Amounts per currency, shown as the largest one plus "+ n more". */
@@ -262,11 +266,12 @@ function renderOverview() {
     const end = warrantyEnd(r);
     if (daysLeft(end) <= 90) events.push({ r, when: end, label: 'Warranty ends' });
   });
+  events.push(...help.events());
   events.sort((a, b) => String(a.when).localeCompare(String(b.when)));
   const ul = $('[data-list="upcoming"]');
-  ul.innerHTML = events.slice(0, 6).map(({ r, when, label }) => {
+  ul.innerHTML = events.slice(0, 6).map(({ r, when, label, tone: fixed }) => {
     const d = daysLeft(when);
-    const tone = d <= 3 ? 'urgent' : d <= 7 ? 'soon' : '';
+    const tone = fixed || (d <= 3 ? 'urgent' : d <= 7 ? 'soon' : '');
     return `<li data-open="${esc(r.id)}" tabindex="0"><span class="dash-store">${esc(r.store || 'Purchase')}</span><span class="muted">${esc(itemText(r)).slice(0, 60)}</span>
       <span class="dash-when ${tone}">${label} ${short(when)} · ${d === 0 ? 'today' : `${d} day${d === 1 ? '' : 's'}`}</span></li>`;
   }).join('') || `<li class="dash-empty">${receipts.length ? 'Nothing due in the next 90 days.' : 'No purchases yet. Click <strong>+ Add a receipt</strong> to add your first one.'}</li>`;
@@ -491,7 +496,7 @@ function openEdit(id) {
   field('editMsg', '');
   dialog.showModal();
 }
-['purchases', 'upcoming'].forEach((list) => {
+['purchases', 'upcoming', 'drops', 'savings'].forEach((list) => {
   $(`[data-list="${list}"]`).addEventListener('click', (ev) => {
     const id = ev.target.closest('[data-open]')?.dataset.open;
     if (id) rc.openDetail(id);
@@ -503,15 +508,28 @@ function openEdit(id) {
 });
 
 // ------------------------------------------------------------------ add / open / delete receipts (receipts.js)
+const h = { $, $$, esc, money, short, daysLeft, warrantyEnd, itemText, isDone, say, field };
+const changed = () => { renderOverview(); renderPurchases(); help.renderTab(); };
 const rc = initReceipts({
-  app, auth, db, functions,
-  h: { $, $$, esc, money, short, daysLeft, warrantyEnd, itemText, isDone, say, field },
+  app, auth, db, functions, h,
   receipts: () => receipts,
   plan: () => entitlement?.plan || null,
-  add: (r) => { receipts.unshift(r); receipts.sort((a, b) => String(b.purchaseDate).localeCompare(String(a.purchaseDate))); renderOverview(); renderPurchases(); },
-  remove: (id) => { receipts = receipts.filter((x) => x.id !== id); renderOverview(); renderPurchases(); },
-  changed: () => { renderOverview(); renderPurchases(); },
+  add: (r) => { receipts.unshift(r); receipts.sort((a, b) => String(b.purchaseDate).localeCompare(String(a.purchaseDate))); changed(); help.sync().catch(() => {}); },
+  remove: (id) => { receipts = receipts.filter((x) => x.id !== id); changed(); },
+  changed,
   openEdit: (id) => openEdit(id),
+  extras: (r) => help.detailHtml(r),
+  onExtra: (act, r) => help.detailAction(act, r),
+});
+const help = initHelp({
+  auth, db, functions, h,
+  receipts: () => receipts,
+  savings: () => savings,
+  setSavings: (list) => { savings = list; changed(); },
+  changed,
+  openDetail: (id) => rc.openDetail(id),
+  openTab: (name) => openTab(name),
+  counterView: (r) => rc.counterView(r),
 });
 $$('[data-action="closeEdit"]').forEach((b) => b.addEventListener('click', () => dialog.close()));
 

@@ -1076,3 +1076,50 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
   .detail-img img { max-height: 300px; width: auto; max-width: 100%; margin: auto; }
   .detail-img { text-align: center; }
 }
+
+/* ---------- Money back: returns assistant, price drops, cards ---------- */
+.dash-stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.dash-when.good, .good { color: var(--green-dark); }
+[data-list="drops"] li[data-open], [data-list="savings"] li[data-open] { cursor: pointer; }
+[data-list="drops"] li[data-open]:hover, [data-list="savings"] li[data-open]:hover { background: #f8fafc; }
+.detail-help:empty { display: none; }
+.detail-help { margin-top: 14px; }
+.assist-start { margin: 4px 0 6px; }
+.assist-status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 14px; padding: 12px 14px; border-radius: 14px; background: #eff6ff; }
+.assist-status > div:first-child { display: grid; gap: 2px; }
+.assist-status.done { background: var(--green-tint); color: var(--green-dark); }
+.assist-drop { padding: 12px 14px; border-radius: 14px; background: var(--green-tint); }
+.assist-drop p { margin: 0 0 8px; }
+.assist-h { font-size: 1.35rem; margin: 6px 0 4px; letter-spacing: -0.01em; }
+.assist-note { display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; margin: 12px 0; font-size: .92rem; }
+.assist-note.warn { background: #fef3c7; color: #92400e; }
+.assist-note.info { background: #eff6ff; color: #1d4ed8; }
+.assist-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.assist-items { list-style: none; padding: 0; margin: 0 0 14px; }
+.assist-items li { border-top: 1px solid var(--line); }
+.assist-items label { display: flex; gap: 10px; align-items: center; padding: 10px 0; cursor: pointer; }
+.assist-items label span { flex: 1; }
+.assist-opt { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 12px 0; display: grid; gap: 8px; }
+.assist-opt.best { border-color: #a7f3d0; }
+.assist-opt h4, .assist-opt p { margin: 0; }
+.assist-opt h4 { display: flex; gap: 8px; align-items: center; }
+.assist-check { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: .93rem; }
+.assist-langs .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .84rem; font-weight: 600; color: var(--slate); cursor: pointer; }
+.assist-langs .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.assist-to { display: grid; gap: 4px; font-size: .88rem; font-weight: 600; }
+.assist-to input, [data-help] textarea { font: inherit; font-size: .92rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; width: 100%; box-sizing: border-box; }
+[data-help] textarea { resize: vertical; line-height: 1.45; margin: 8px 0; }
+.assist-foot { justify-content: space-between; margin-top: 14px; }
+.card-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.card-form input { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; flex: 1; min-width: 200px; }
+.card-form input[name="last4"] { flex: 0 0 130px; min-width: 0; }
+.card-list .card-row { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.card-row p { margin: 4px 0 0; }
+.card-row > div { flex: 1; min-width: 0; }
+.card-row .muted { white-space: normal; overflow: visible; }
+.dash-list li { min-width: 0; }
+[data-list="drops"] li > span:nth-child(2) { flex: 1; min-width: 0; }
+.card-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+@media (max-width: 700px) {
+  .assist-choices, .dash-stats.three { grid-template-columns: 1fr; }
+}
