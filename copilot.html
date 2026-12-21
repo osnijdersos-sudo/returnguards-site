@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Copilot on the web – ReturnGuards</title>
+  <meta name="description" content="Check a product before you buy it: better prices at other stores, real reviews, the return policy and the warranty. Works on iPhone, Android and computers.">
+  <link rel="canonical" href="https://returnguards.com/copilot.html">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Copilot">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261221b">
+</head>
+<body>
+  <nav class="nav">
+    <div class="container">
+      <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34">ReturnGuards</a>
+      <button class="menu-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+      <div class="nav-links">
+        <a href="index.html#before">Before you buy</a>
+        <a href="index.html#after">After you buy</a>
+        <a href="copilot.html" aria-current="page">Copilot on the web</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="support.html">Support</a>
+        <a class="nav-account" href="account.html"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1c0-2.8-3.6-5-8-5Z"/></svg>Account</a>
+      </div>
+      <a class="btn btn-primary btn-sm" href="index.html#download" data-cta>Get early access</a>
+    </div>
+  </nav>
+
+  <main id="main">
+  <section class="account cp">
+    <div class="container cp-wrap">
+      <div class="center">
+        <span class="eyebrow">Copilot on the web</span>
+        <h1 class="account-title">Check it before you buy it.</h1>
+        <p class="lead">Snap a price tag or paste a product link. Copilot checks other stores' prices, the reviews, the return policy and the warranty in seconds. Works on iPhone, Android and computers.</p>
+      </div>
+
+      <div class="account-card" data-when="loading"><p class="muted center">Loading…</p></div>
+
+      <!-- Signed out: a free account is needed -->
+      <div class="account-card" data-when="out" hidden>
+        <h2 class="cp-h">Create your free account</h2>
+        <p class="muted small">3 free checks every month. Already use the ReturnGuards app? Sign in with the same account.</p>
+        <button class="btn btn-ghost account-google" type="button" data-action="google">
+          <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          Continue with Google
+        </button>
+        <div class="account-or"><span>or with your email</span></div>
+        <form class="account-form" data-form="email" novalidate>
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+          <button class="btn btn-primary" type="submit" data-submit>Create free account</button>
+          <button class="linkish" type="button" data-action="mode">Already have an account? Sign in</button>
+          <button class="linkish" type="button" data-action="reset" hidden>Forgot your password?</button>
+        </form>
+        <p class="account-msg" data-msg role="status"></p>
+        <p class="fineprint">By creating an account you agree to the <a href="terms-of-service.html">terms</a> and <a href="privacy-policy.html">privacy policy</a>.</p>
+      </div>
+
+      <!-- Email address not verified yet -->
+      <div class="account-card" data-when="verify" hidden>
+        <h2 class="cp-h">Check your inbox</h2>
+        <p>We sent a link to <strong data-field="email"></strong>. Click it to confirm your email, then come back here.</p>
+        <div class="cp-row">
+          <button class="btn btn-primary" type="button" data-action="verified">I've confirmed it</button>
+          <button class="btn btn-ghost" type="button" data-action="resend">Send the link again</button>
+        </div>
+        <p class="account-msg" data-msg role="status"></p>
+        <button class="linkish" type="button" data-action="signout">Use another account</button>
+      </div>
+
+      <!-- Signed in -->
+      <div data-when="in" hidden>
+        <form class="account-card cp-form" data-form="check" novalidate>
+          <div class="cp-top"><span class="muted small">Signed in as <strong data-field="email"></strong> · <button class="linkish" type="button" data-action="signout">Sign out</button></span><span class="cp-left" data-field="left"></span></div>
+          <label class="cp-photo">
+            <input type="file" accept="image/*" capture="environment" name="photo" hidden>
+            <span class="cp-photo-empty"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><strong>Take or choose a photo</strong><small>A price tag, the box, the product or a screenshot of a shop page</small></span>
+            <img data-preview alt="" hidden>
+          </label>
+          <div class="account-or"><span>or</span></div>
+          <label>Product link or name<input name="text" type="text" placeholder="https://… or e.g. Sony WH-1000XM5" autocomplete="off"></label>
+          <div class="cp-two">
+            <label>Where are you buying it? <small class="muted">(optional)</small><input name="store" type="text" placeholder="e.g. Best Buy" autocomplete="off"></label>
+            <label>Country<select name="country" data-countries></select></label>
+          </div>
+          <button class="btn btn-primary cp-go" type="submit">Check it</button>
+          <p class="account-msg" data-msg role="status"></p>
+        </form>
+
+        <div class="cp-results" data-results hidden>
+          <div class="account-card cp-product" data-product></div>
+          <div class="cp-grid">
+            <section class="account-card cp-sec" data-sec="offers"><h3>Better prices</h3><div class="cp-body"></div></section>
+            <section class="account-card cp-sec" data-sec="trust"><h3>Reviews</h3><div class="cp-body"></div></section>
+            <section class="account-card cp-sec" data-sec="policy"><h3>Return policy</h3><div class="cp-body"></div></section>
+            <section class="account-card cp-sec" data-sec="warranty"><h3>Warranty</h3><div class="cp-body"></div></section>
+          </div>
+          <p class="fineprint center">Prices and policies come from the stores' websites today and can change; check the store's page before you buy. Some shop links may earn ReturnGuards a small commission. It never changes which shops we show or their order.</p>
+        </div>
+
+        <div class="account-card cp-app">
+          <strong>Keep it one tap away.</strong>
+          <span data-ios hidden>On iPhone: tap <b>Share</b> → <b>Add to Home Screen</b>.</span>
+          <span data-android hidden>On Android, the free app also tracks your receipts and return deadlines: <a href="https://play.google.com/store/apps/details?id=com.returnguards.app">get it on Google Play</a>.</span>
+          <span data-desktop hidden>Bookmark this page, or get the Android app to also track receipts and return deadlines.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34">ReturnGuards</a>
+        <p>Never miss a return or warranty again.</p>
+      </div>
+      <div><h4>Product</h4><a href="index.html#before">Copilot: before you buy</a><a href="copilot.html">Copilot on the web</a><a href="index.html#after">After you buy</a><a href="pricing.html">Pricing</a><a href="index.html#faq">FAQ</a></div>
+      <div><h4>Help</h4><a href="account.html">Your account</a><a href="support.html">Support</a><a href="support.html#delete-account">Delete your account</a><a href="mailto:support@returnguards.com">Contact</a></div>
+      <div><h4>Legal</h4><a href="privacy-policy.html">Privacy policy</a><a href="terms-of-service.html">Terms of service</a><a href="refund-policy.html">Refund policy</a></div>
+      <div class="legal">© 2026 ReturnGuards, operated by ALL YOUR INGREDIENTS DOO PODGORICA, Montenegro. Google Play is a trademark of Google LLC.</div>
+    </div>
+  </footer>
+  <script src="site.js?v=20261219a" defer></script>
+  <script src="account-config.js?v=20261219d"></script>
+  <script type="module" src="copilot.js?v=20261221a"></script>
+</body>
+</html>
