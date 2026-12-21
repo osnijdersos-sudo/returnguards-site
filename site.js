@@ -59,18 +59,19 @@ if (CONFIG.playLive) {
   });
 
   // Phones: a bar at the bottom of every page, so getting the app is always one tap away. On the
-  // home page it appears once the hero's own button has scrolled away. Not on iPhones (Android only).
+  // home page it appears once the hero's own button has scrolled away. The app is Android only, so
+  // iPhones get Copilot on the web instead.
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (!ios && !sessionStorage.getItem('appbarClosed') && !document.querySelector('section.account')) {
+  if (!sessionStorage.getItem('appbarClosed') && !document.querySelector('section.account')) {
     const bar = document.createElement('div');
     bar.className = 'app-bar';
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Get the app');
     bar.innerHTML = `<img src="assets/logo.svg" alt="" width="40" height="40">
-      <div class="app-bar-text"><strong>ReturnGuards</strong><span>Free on Google Play</span></div>
-      <a class="btn btn-primary" href="${CONFIG.playUrl}" rel="noopener">Get the app</a>
+      <div class="app-bar-text"><strong>ReturnGuards</strong><span>${ios ? 'Copilot on the web, free' : 'Free on Google Play'}</span></div>
+      <a class="btn btn-primary" href="${ios ? 'copilot.html' : CONFIG.playUrl}" rel="noopener">${ios ? 'Try Copilot' : 'Get the app'}</a>
       <button class="app-bar-close" type="button" aria-label="Close">×</button>`;
-    bar.querySelector('a').addEventListener('click', () => track('Store click', { where: 'app bar' }));
+    bar.querySelector('a').addEventListener('click', () => track(ios ? 'Web Copilot click' : 'Store click', { where: 'app bar' }));
     bar.querySelector('button').addEventListener('click', () => {
       sessionStorage.setItem('appbarClosed', '1');
       bar.remove();

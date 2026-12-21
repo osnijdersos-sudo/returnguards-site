@@ -515,8 +515,9 @@ a.store-badge { transition: transform .2s var(--ease), box-shadow .2s var(--ease
 a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px rgba(0,0,0,.5); }
 .store-badge.soon.later::after { content: 'Later'; background: #64748b; }
 
+@media (max-width: 1360px) { .nav-links { gap: 18px; } }
 @media (max-width: 1100px) {
-  .nav-links { gap: 20px; }
+  .nav-links { gap: 16px; }
   .trust-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 1040px) {
@@ -775,10 +776,10 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
 .account-google { width: 100%; justify-content: center; gap: 10px; }
 .account-or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; margin: 22px 0; }
 .account-or::before, .account-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.account-form { display: grid; gap: 14px; }
-.account-form label { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; }
-.account-form input { font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
-.account-form input:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+.account-form, .cp-form { display: grid; gap: 14px; }
+.account-form label, .cp-form label { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; }
+.account-form input, .cp-form input, .cp-form select { font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.account-form input:focus, .cp-form input:focus, .cp-form select:focus { outline: 2px solid var(--green); outline-offset: 1px; }
 .linkish { background: none; border: 0; color: var(--green-dark); font: inherit; font-size: .9rem; cursor: pointer; justify-self: start; padding: 0; }
 .account-msg { margin: 14px 0 0; font-size: .92rem; color: var(--green-dark); min-height: 1em; }
 .account-msg.bad { color: #b91c1c; }
@@ -977,7 +978,7 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
 .cp-photo img{display:block;max-height:280px;margin:0 auto;max-width:100%}
 .cp-two{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
 @media (max-width:560px){.cp-two{grid-template-columns:1fr}}
-.cp-form select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;background:#fff}
+.cp-form select{width:100%;background:#fff}
 .cp-go{width:100%;margin-top:6px}
 .cp-results{margin-top:18px}
 .cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}

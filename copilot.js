@@ -193,6 +193,10 @@ function firstJsonObject(s) {
   }
   return null;
 }
+// Citation marks inside answer texts ("… fakery. [web:31]"), like the app's _stripCitations.
+const stripCitations = (t) => t.replace(/\s*\[(web|source|cite)?:?\s*\d+(,\s*\d+)*\]/gi, '').replace(/\s{2,}/g, ' ').trim();
+const clean = (v) => (typeof v === 'string' ? stripCitations(v) : Array.isArray(v) ? v.map(clean)
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'url' || k === 'source' ? x : clean(x)])) : v);
 const repairJson = (s) => s.replace(/\s*\[(?:web:)?\d+(?:,\s*(?:web:)?\d+)*\]/g, '').replace(/,(\s*[}\]])/g, '$1');
 
 async function perplexity(preset, input) {
@@ -208,7 +212,7 @@ async function perplexity(preset, input) {
   for (const cand of [firstJsonObject(text), firstJsonObject(repairJson(text))]) {
     if (!cand) continue;
     try {
-      const obj = JSON.parse(cand);
+      const obj = clean(JSON.parse(cand));
       if (!obj.source && cites.length) obj.source = cites[0];
       return obj;
     } catch { /* next */ }
