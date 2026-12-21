@@ -35,14 +35,31 @@ const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' &&
 $(ios ? '[data-ios]' : /Android/.test(ua) ? '[data-android]' : '[data-desktop]').hidden = false;
 
 // ------------------------------------------------------------------ countries
-const COUNTRIES = [['US', 'United States'], ['CA', 'Canada'], ['GB', 'United Kingdom'], ['IE', 'Ireland'], ['AU', 'Australia'],
-  ['MX', 'Mexico'], ['ES', 'Spain'], ['DE', 'Germany'], ['FR', 'France'], ['IT', 'Italy'], ['NL', 'Netherlands'], ['BE', 'Belgium'],
-  ['AT', 'Austria'], ['CH', 'Switzerland'], ['SE', 'Sweden'], ['DK', 'Denmark'], ['NO', 'Norway'], ['PL', 'Poland'], ['PT', 'Portugal'],
-  ['BR', 'Brazil'], ['AR', 'Argentina'], ['CO', 'Colombia'], ['CL', 'Chile'], ['IN', 'India'], ['JP', 'Japan'], ['SG', 'Singapore'],
-  ['AE', 'United Arab Emirates'], ['ZA', 'South Africa'], ['NZ', 'New Zealand']];
-const guess = (navigator.languages || [navigator.language]).map((l) => (l.split('-')[1] || '').toUpperCase()).find((c) => COUNTRIES.some(([k]) => k === c)) || 'US';
-$('[data-countries]').innerHTML = COUNTRIES.map(([k, n]) => `<option value="${k}"${k === guess ? ' selected' : ''}>${n}</option>`).join('');
-const countryName = (cc) => (COUNTRIES.find(([k]) => k === cc) || [cc, cc])[1];
+// Every country, named in the browser's language (Intl.DisplayNames), sorted by name.
+const CODES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
+const shown = new Intl.DisplayNames([navigator.language || 'en'], { type: 'region' });
+const english = new Intl.DisplayNames(['en'], { type: 'region' });
+const COUNTRIES = CODES.map((k) => [k, shown.of(k) || k]).sort((x, y) => x[1].localeCompare(y[1]));
+// Default: the last choice, else the time zone's country (a Dutch user with an English browser is still in NL), else the browser language.
+const TZ = { Amsterdam: 'NL', Brussels: 'BE', Berlin: 'DE', Paris: 'FR', Madrid: 'ES', Rome: 'IT', Lisbon: 'PT', London: 'GB', Dublin: 'IE',
+  Vienna: 'AT', Zurich: 'CH', Stockholm: 'SE', Copenhagen: 'DK', Oslo: 'NO', Helsinki: 'FI', Warsaw: 'PL', Prague: 'CZ', Budapest: 'HU',
+  Bucharest: 'RO', Sofia: 'BG', Athens: 'GR', Belgrade: 'RS', Podgorica: 'ME', Zagreb: 'HR', Ljubljana: 'SI', Bratislava: 'SK',
+  Luxembourg: 'LU', Istanbul: 'TR', Kiev: 'UA', Kyiv: 'UA', Riga: 'LV', Vilnius: 'LT', Tallinn: 'EE', Sarajevo: 'BA', Skopje: 'MK', Tirane: 'AL',
+  Mexico_City: 'MX', Sao_Paulo: 'BR', Buenos_Aires: 'AR', Bogota: 'CO', Santiago: 'CL', Lima: 'PE', Toronto: 'CA', Vancouver: 'CA',
+  Tokyo: 'JP', Seoul: 'KR', Shanghai: 'CN', Hong_Kong: 'HK', Singapore: 'SG', Kolkata: 'IN', Calcutta: 'IN', Dubai: 'AE', Johannesburg: 'ZA',
+  Sydney: 'AU', Melbourne: 'AU', Brisbane: 'AU', Perth: 'AU', Auckland: 'NZ', Manila: 'PH', Jakarta: 'ID', Bangkok: 'TH', Kuala_Lumpur: 'MY' };
+const tzCountry = () => {
+  try {
+    const z = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    return TZ[z.split('/').pop()] || (z.startsWith('America/') ? 'US' : null);
+  } catch { return null; }
+};
+const guess = [localStorage.getItem('rgCountry'), tzCountry(), ...(navigator.languages || [navigator.language]).map((l) => (l.split('-')[1] || '').toUpperCase())]
+  .find((c) => c && CODES.includes(c)) || 'US';
+$('[data-countries]').innerHTML = COUNTRIES.map(([k, n]) => `<option value="${k}"${k === guess ? ' selected' : ''}>${esc(n)}</option>`).join('');
+$('[data-countries]').addEventListener('change', (e) => localStorage.setItem('rgCountry', e.target.value));
+const countryName = (cc) => english.of(cc) || cc; // English, for the prompts and the server
+const localName = (cc) => shown.of(cc) || cc;
 
 // ------------------------------------------------------------------ account
 let creating = true;
@@ -305,17 +322,24 @@ const src = (url) => (url && /^https?:/.test(url) ? `<a class="cp-src" href="${e
 function renderProduct(p, store, cc) {
   $('[data-product]').innerHTML = `<span class="eyebrow">${p.confidence === 'exact' ? 'Product' : 'Best match'}</span>
     <h2 class="cp-h">${esc(p.name)}</h2>
-    <p class="muted">${[p.brand, store && `at ${store}`, p.price != null && money(p.price, p.currency), countryName(cc)].filter(Boolean).map(esc).join(' · ')}</p>
+    <p class="muted">${[p.brand, store && `at ${store}`, p.price != null && money(p.price, p.currency), localName(cc)].filter(Boolean).map(esc).join(' · ')}</p>
     ${p.listing_red_flags ? `<p class="cp-flag">⚠️ ${esc(p.listing_red_flags)}</p>` : ''}`;
 }
 
-function renderOffers(d, p) {
+function renderOffers(d, p, store) {
   const offers = (d.offers || []).filter((o) => o && o.url && /^https?:/.test(o.url) && typeof o.price === 'number').slice(0, 6);
   if (!offers.length) return fail('offers', 'No other offers found right now.');
-  const cur = p.price;
-  sec('offers').innerHTML = `<ul class="cp-offers">${offers.map((o, i) => `<li><a href="${esc(o.url)}" data-out="${i}" target="_blank" rel="noopener sponsored">
-      <span>${esc(o.store)}<small>${o.channel === 'store' ? 'in store' : o.channel === 'both' ? 'online & in store' : 'online'}</small></span>
-      ${cur != null && o.price < cur * 0.98 ? `<em>save ${esc(money(cur - o.price, o.currency))}</em>` : ''}
+  // The shop the shopper is at ("bol.com", "Bol", "bol.com NL"...) is shown as "your shop", never as a better offer.
+  const key = (x) => String(x || '').toLowerCase().replace(/^www\./, '').replace(/\.(com|co\.[a-z]+|[a-z]{2})\b.*$/, '').replace(/[^a-z0-9]/g, '');
+  const mine = store ? offers.find((o) => { const a = key(o.store), b = key(store); return a.length > 2 && b.length > 2 && (a === b || a.startsWith(b) || b.startsWith(a)); }) : null;
+  const cur = p.price != null ? p.price : mine ? mine.price : null;
+  const cheaper = offers.filter((o) => o !== mine && cur != null && o.price < cur * 0.98);
+  const head = cur == null ? ''
+    : cheaper.length ? `<p class="cp-pill warn">Cheaper elsewhere: save up to ${esc(money(cur - Math.min(...cheaper.map((o) => o.price)), offers[0].currency))}</p>`
+    : `<p class="cp-pill ok">${esc(store || 'Your shop')} has a good price: we found nothing cheaper.</p>`;
+  sec('offers').innerHTML = `${head}<ul class="cp-offers">${offers.map((o, i) => `<li${o === mine ? ' class="mine"' : ''}><a href="${esc(o.url)}" data-out="${i}" target="_blank" rel="noopener sponsored">
+      <span>${esc(o.store)}<small>${o === mine ? 'your shop · ' : ''}${o.channel === 'store' ? 'in store' : o.channel === 'both' ? 'online & in store' : 'online'}</small></span>
+      ${o !== mine && cur != null && o.price < cur * 0.98 ? `<em>save ${esc(money(cur - o.price, o.currency))}</em>` : ''}
       <strong>${esc(money(o.price, o.currency))}</strong></a></li>`).join('')}</ul>
     ${d.lowestRecent ? `<p class="muted small">Lowest recently: ${esc(money(d.lowestRecent, offers[0].currency))}${d.lowestRecentWhen ? ` (${esc(d.lowestRecentWhen)})` : ''}</p>` : ''}
     ${d.tip ? `<p class="cp-tip">💡 ${esc(d.tip)}</p>` : ''}`;
@@ -391,7 +415,7 @@ $('[data-form="check"]').addEventListener('submit', async (ev) => {
     const jobs = [
       perplexity('fast', offersPrompt(name, cn, store, p.price, p.currency))
         .then((d) => ((d.offers || []).length ? d : perplexity('low', offersPrompt(name, cn, store, p.price, p.currency))))
-        .then((d) => renderOffers(d, p)).catch(() => fail('offers')),
+        .then((d) => renderOffers(d, p, store)).catch(() => fail('offers')),
       perplexity('low', trustPrompt(name, cn, store, p.listing_red_flags)).then(renderTrust).catch(() => fail('trust')),
       store
         ? call('storePolicy', { store, country: cc, countryName: cn, category: p.category }, 50000).then((r) => renderPolicy(r.policy, store)).catch(() => fail('policy'))
