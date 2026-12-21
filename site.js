@@ -279,7 +279,7 @@ document.querySelectorAll('[data-signup]').forEach((form) => {
       return;
     }
     // No newsletter account yet: hand over to the visitor's email app.
-    window.location.href = `mailto:o.snijders.os@gmail.com?subject=${encodeURIComponent('ReturnGuards early access')}&body=${encodeURIComponent(`Please add ${email} to the early-access list.`)}`;
+    window.location.href = `mailto:support@returnguards.com?subject=${encodeURIComponent('ReturnGuards early access')}&body=${encodeURIComponent(`Please add ${email} to the early-access list.`)}`;
     note.textContent = 'Thanks! Just press send in your email app.'; note.className = 'signup-note ok';
     button.disabled = false; track('Signup');
   });
