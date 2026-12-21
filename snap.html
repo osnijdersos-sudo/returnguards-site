@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Send a photo to your computer – ReturnGuards</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261221e">
+</head>
+<body class="snap-page">
+  <main class="snap">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34">ReturnGuards</a>
+
+    <div class="account-card" data-when="loading"><p class="muted center">Connecting…</p></div>
+
+    <div class="account-card" data-when="ready" hidden>
+      <h1 class="snap-h">Send a receipt to your computer</h1>
+      <p class="muted">Take a photo of the receipt, or choose a photo or PDF on this phone. It appears on your computer within seconds.</p>
+      <label class="btn btn-primary snap-btn">
+        <input type="file" accept="image/*" capture="environment" data-pick hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        Take a photo
+      </label>
+      <label class="btn btn-ghost snap-btn">
+        <input type="file" accept="image/*,application/pdf" data-pick hidden>
+        Choose a photo or PDF
+      </label>
+      <ul class="snap-sent" data-sent></ul>
+      <p class="account-msg" data-msg role="status"></p>
+      <p class="fineprint">Tips: lay the receipt flat in good light and fit the whole receipt in the picture. This link works for 15 minutes and only for your account.</p>
+    </div>
+
+    <div class="account-card" data-when="expired" hidden>
+      <h1 class="snap-h">This link has expired</h1>
+      <p class="muted">On your computer, click <b>Use your phone's camera</b> again to get a new QR code.</p>
+    </div>
+  </main>
+  <script src="account-config.js?v=20261219d"></script>
+  <script type="module" src="snap.js?v=20261221a"></script>
+</body>
+</html>

@@ -5,10 +5,11 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/fireba
 import {
   getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword,
   sendPasswordResetEmail, signOut, updateProfile, reauthenticateWithPopup, reauthenticateWithCredential,
-  EmailAuthProvider, signInWithCustomToken,
+  EmailAuthProvider, signInWithCustomToken, createUserWithEmailAndPassword, sendEmailVerification,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, collection, getDocs, getDoc, setDoc, updateDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
+import { initReceipts } from './receipts.js?v=20261221a';
 
 const cfg = window.RG_CONFIG;
 const app = initializeApp(cfg.firebase);
@@ -54,6 +55,9 @@ const errors = {
   'auth/cancelled-popup-request': '',
   'auth/user-mismatch': 'Sign in with the same account you\'re deleting.',
   'auth/unauthorized-domain': 'Signing in isn\'t enabled for this website yet.',
+  'auth/email-already-in-use': 'There is already an account with this email. Sign in instead.',
+  'auth/weak-password': 'Use a password of at least 8 characters.',
+  'auth/invalid-email': 'That email address doesn\'t look right.',
 };
 const explain = (e) => errors[e?.code] ?? 'Something went wrong. Please try again.';
 
@@ -78,10 +82,32 @@ if (pendingLogin) {
 
 // ------------------------------------------------------------------ sign in
 $('[data-action="google"]').addEventListener('click', () => signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => say(explain(e), true)));
-$('[data-form="email"]').addEventListener('submit', (ev) => {
+let creating = false;
+$('[data-action="mode"]').addEventListener('click', () => {
+  creating = !creating;
+  $('[data-submit]').textContent = creating ? 'Create free account' : 'Sign in';
+  $('[data-action="mode"]').textContent = creating ? 'Already have an account? Sign in' : 'New here? Create a free account';
+  $('[data-action="reset"]').hidden = creating;
+  $('[data-form="email"] [name="password"]').autocomplete = creating ? 'new-password' : 'current-password';
+  say('');
+});
+$('[data-form="email"]').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const f = new FormData(ev.target);
-  signInWithEmailAndPassword(auth, String(f.get('email')).trim(), String(f.get('password'))).catch((e) => say(explain(e), true));
+  const email = String(f.get('email')).trim();
+  const password = String(f.get('password'));
+  try {
+    if (creating) {
+      if (password.length < 8) return say('Use a password of at least 8 characters.', true);
+      const { user } = await createUserWithEmailAndPassword(auth, email, password);
+      sendEmailVerification(user, { url: 'https://returnguards.com/account.html' }).catch(() => {});
+      say('Welcome! We sent you an email to confirm your address.');
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+  } catch (e) {
+    say(explain(e), true);
+  }
 });
 $('[data-action="reset"]').addEventListener('click', () => {
   const email = String($('[name="email"]').value).trim();
@@ -241,9 +267,9 @@ function renderOverview() {
   ul.innerHTML = events.slice(0, 6).map(({ r, when, label }) => {
     const d = daysLeft(when);
     const tone = d <= 3 ? 'urgent' : d <= 7 ? 'soon' : '';
-    return `<li><span class="dash-store">${esc(r.store || 'Purchase')}</span><span class="muted">${esc(itemText(r)).slice(0, 60)}</span>
+    return `<li data-open="${esc(r.id)}" tabindex="0"><span class="dash-store">${esc(r.store || 'Purchase')}</span><span class="muted">${esc(itemText(r)).slice(0, 60)}</span>
       <span class="dash-when ${tone}">${label} ${short(when)} · ${d === 0 ? 'today' : `${d} day${d === 1 ? '' : 's'}`}</span></li>`;
-  }).join('') || `<li class="dash-empty">${receipts.length ? 'Nothing due in the next 90 days.' : 'No purchases yet. Scan a receipt or check a product with Copilot in the app, signed in with this account.'}</li>`;
+  }).join('') || `<li class="dash-empty">${receipts.length ? 'Nothing due in the next 90 days.' : 'No purchases yet. Click <strong>+ Add a receipt</strong> to add your first one.'}</li>`;
 }
 
 let filter = 'all';
@@ -266,10 +292,10 @@ function renderPurchases() {
         : d < 0 ? `<span class="muted">${short(r.returnDeadline)}</span>`
           : `<span class="tag ${d <= 3 ? 'urgent' : d <= 7 ? 'soon' : 'ok'}">${short(r.returnDeadline)} · ${d}d</span>`;
     const w = warrantyEnd(r);
-    return `<tr data-edit="${esc(r.id)}" tabindex="0" title="Edit"><td><strong>${esc(r.store || 'Purchase')}</strong><small>${esc(itemText(r)).slice(0, 80)}</small></td>
+    return `<tr data-open="${esc(r.id)}" tabindex="0" title="Open"><td><strong>${esc(r.store || 'Purchase')}</strong><small>${esc(itemText(r)).slice(0, 80)}</small></td>
       <td>${short(r.purchaseDate)}</td><td class="num">${r.total ? money(Number(r.total), r.currency) : '–'}</td>
       <td>${ret}</td><td>${w ? (new Date(w) > new Date() ? short(w) : `<span class="muted">${short(w)}</span>`) : '–'}</td></tr>`;
-  }).join('') || `<tr><td colspan="5" class="dash-empty">${receipts.length ? 'No purchases match.' : 'No purchases synced yet.'}</td></tr>`;
+  }).join('') || `<tr><td colspan="5" class="dash-empty">${receipts.length ? 'No purchases match.' : 'No purchases yet. Click <strong>+ Add a receipt</strong>.'}</td></tr>`;
 }
 
 // ------------------------------------------------------------------ plan
@@ -465,13 +491,27 @@ function openEdit(id) {
   field('editMsg', '');
   dialog.showModal();
 }
-$('[data-list="purchases"]').addEventListener('click', (ev) => {
-  const id = ev.target.closest('[data-edit]')?.dataset.edit;
-  if (id) openEdit(id);
+['purchases', 'upcoming'].forEach((list) => {
+  $(`[data-list="${list}"]`).addEventListener('click', (ev) => {
+    const id = ev.target.closest('[data-open]')?.dataset.open;
+    if (id) rc.openDetail(id);
+  });
+  $(`[data-list="${list}"]`).addEventListener('keydown', (ev) => {
+    const id = ev.target.closest('[data-open]')?.dataset.open;
+    if (id && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); rc.openDetail(id); }
+  });
 });
-$('[data-list="purchases"]').addEventListener('keydown', (ev) => {
-  const id = ev.target.closest('[data-edit]')?.dataset.edit;
-  if (id && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openEdit(id); }
+
+// ------------------------------------------------------------------ add / open / delete receipts (receipts.js)
+const rc = initReceipts({
+  app, auth, db, functions,
+  h: { $, $$, esc, money, short, daysLeft, warrantyEnd, itemText, isDone, say, field },
+  receipts: () => receipts,
+  plan: () => entitlement?.plan || null,
+  add: (r) => { receipts.unshift(r); receipts.sort((a, b) => String(b.purchaseDate).localeCompare(String(a.purchaseDate))); renderOverview(); renderPurchases(); },
+  remove: (id) => { receipts = receipts.filter((x) => x.id !== id); renderOverview(); renderPurchases(); },
+  changed: () => { renderOverview(); renderPurchases(); },
+  openEdit: (id) => openEdit(id),
 });
 $$('[data-action="closeEdit"]').forEach((b) => b.addEventListener('click', () => dialog.close()));
 

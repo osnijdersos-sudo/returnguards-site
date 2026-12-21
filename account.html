@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261221c">
+  <link rel="stylesheet" href="styles.css?v=20261221e">
 </head>
 <body>
   <nav class="nav">
@@ -39,7 +39,7 @@
       <div class="center">
         <span class="eyebrow">Your account</span>
         <h1 class="account-title">ReturnGuards account</h1>
-        <p class="lead" data-when="out">Sign in with the same account you use in the app.</p>
+        <p class="lead" data-when="out">Keep every receipt, return deadline and warranty in one place, on any phone or computer. Already use the app? Sign in with the same account.</p>
       </div>
 
       <div class="account-card" data-when="loading"><p class="muted center">Loading…</p></div>
@@ -54,11 +54,12 @@
         <form class="account-form" data-form="email" novalidate>
           <label>Email<input name="email" type="email" autocomplete="email" required></label>
           <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-          <button class="btn btn-primary" type="submit">Sign in</button>
+          <button class="btn btn-primary" type="submit" data-submit>Sign in</button>
+          <button class="linkish" type="button" data-action="mode">New here? Create a free account</button>
           <button class="linkish" type="button" data-action="reset">Forgot your password?</button>
         </form>
         <p class="account-msg" data-msg role="status"></p>
-        <p class="fineprint">No account yet? Create one in the app first: <strong>Account → Sign in</strong>. If you use the app without signing in, create an account there so your plan can follow you.</p>
+        <p class="fineprint">By creating an account you agree to the <a href="terms-of-service.html">terms</a> and <a href="privacy-policy.html">privacy policy</a>. Using the app as a guest? Create your account in the app (<strong>Account → Sign in</strong>) so your receipts come along.</p>
       </div>
 
       <!-- Signed in -->
@@ -86,8 +87,13 @@
 
             <!-- Overview -->
             <section class="dash-panel" data-panel="overview">
-              <h2 class="dash-h">Hi <span data-field="firstName">there</span></h2>
-              <p class="muted">Everything ReturnGuards is keeping an eye on for you. Add and edit purchases in the app.</p>
+              <div class="dash-head">
+                <div>
+                  <h2 class="dash-h">Hi <span data-field="firstName">there</span></h2>
+                  <p class="muted">Everything ReturnGuards is keeping an eye on for you, here and in the app.</p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" data-action="add">+ Add a receipt</button>
+              </div>
               <div class="dash-stats">
                 <div class="dash-stat"><small>Returns still open</small><strong data-field="openReturns">–</strong><span data-field="openReturnsNote"></span></div>
                 <div class="dash-stat"><small>Under warranty</small><strong data-field="warranties">–</strong><span data-field="warrantiesNote"></span></div>
@@ -106,7 +112,10 @@
 
             <!-- Purchases -->
             <section class="dash-panel" data-panel="purchases" hidden>
-              <div class="dash-card-head"><h2 class="dash-h">Purchases</h2><span class="muted" data-field="purchaseCount"></span></div>
+              <div class="dash-head">
+                <div><h2 class="dash-h">Purchases</h2><span class="muted" data-field="purchaseCount"></span></div>
+                <button class="btn btn-primary btn-sm" type="button" data-action="add">+ Add a receipt</button>
+              </div>
               <div class="dash-tools">
                 <input type="search" placeholder="Search store or item" data-input="search" aria-label="Search purchases">
                 <div class="dash-chips" role="group" aria-label="Filter">
@@ -122,7 +131,99 @@
                   <tbody data-list="purchases"></tbody>
                 </table>
               </div>
-              <p class="fineprint">Click a purchase to edit it or mark it returned. Changes reach your phone the next time you open the app. To add or delete purchases, use the app.</p>
+              <p class="fineprint">Click a purchase to see the receipt, edit it or mark it returned. Changes reach your phone the next time you open the app.</p>
+
+              <!-- Add a receipt -->
+              <dialog class="dash-dialog dash-dialog-wide" data-dialog="add">
+                <div class="add-wrap">
+                  <div class="dash-card-head"><h3 data-field="addTitle">Add a receipt</h3><button class="linkish" type="button" data-action="closeAdd">Close</button></div>
+
+                  <div data-step="pick">
+                    <label class="add-drop" data-drop>
+                      <input type="file" accept="image/*,application/pdf" data-input="file" hidden>
+                      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0-4 4m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+                      <strong data-field="dropLabel">Drop a photo or PDF here, or click to choose</strong>
+                      <small>A till receipt, an invoice or an order confirmation</small>
+                    </label>
+                    <div class="add-options">
+                      <button class="add-option" type="button" data-action="phone" data-desktop-only>
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        <span><strong>Use your phone's camera</strong><small>Scan a QR code, snap the receipt, it appears here</small></span>
+                      </button>
+                      <button class="add-option" type="button" data-action="manual">
+                        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>
+                        <span><strong>Type it in yourself</strong><small>No receipt at hand? Enter the store, date and price</small></span>
+                      </button>
+                    </div>
+                    <p class="account-msg bad center" data-field="pickMsg" role="status"></p>
+                    <p class="muted small center" data-field="allowance"></p>
+                  </div>
+
+                  <div data-step="qr" hidden>
+                    <div class="add-qr">
+                      <div class="add-qr-code" data-qr></div>
+                      <div>
+                        <ol class="add-steps">
+                          <li>Open your phone's camera and point it at the code.</li>
+                          <li>Tap the link that appears.</li>
+                          <li>Take a photo of the receipt. It shows up here in a few seconds.</li>
+                        </ol>
+                        <p class="add-status" data-field="qrStatus">Waiting for your phone…</p>
+                        <p class="muted small">No QR scanner? <button class="linkish" type="button" data-action="copyLink">Copy the link</button> and open it on your phone.</p>
+                        <button class="linkish" type="button" data-action="back">Back</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div data-step="scan" hidden>
+                    <div class="add-scan">
+                      <img data-scan-preview alt="" hidden>
+                      <div class="add-spinner" aria-hidden="true"></div>
+                      <p><strong data-field="scanStatus">Reading your receipt…</strong></p>
+                      <p class="muted small">This takes about 10 seconds.</p>
+                    </div>
+                  </div>
+
+                  <form class="dash-edit add-review" data-step="review" data-form="add" novalidate hidden>
+                    <div class="add-review-grid">
+                      <div class="add-review-img" data-review-img></div>
+                      <div class="add-review-fields">
+                        <p class="add-note" data-field="reviewNote" hidden></p>
+                        <div class="dash-edit-row">
+                          <label>Store<input name="store" maxlength="80" required></label>
+                          <label>Country<select name="country" data-countries></select></label>
+                        </div>
+                        <label>Items <small>one per line; a price at the end is optional (e.g. "Headphones 249.99")</small><textarea name="items" rows="3" maxlength="1500"></textarea></label>
+                        <div class="dash-edit-row">
+                          <label>Total<input name="total" inputmode="decimal" required></label>
+                          <label>Currency<input name="currency" maxlength="3" autocapitalize="characters" required></label>
+                        </div>
+                        <div class="dash-edit-row">
+                          <label>Bought on<input name="purchaseDate" type="date" required></label>
+                          <label>Delivered on <small>online orders</small><input name="deliveryDate" type="date"></label>
+                        </div>
+                        <div class="dash-edit-row">
+                          <label>Return by<input name="returnDeadline" type="date"></label>
+                          <label>Warranty until <small>optional</small><input name="warranty" type="date"></label>
+                        </div>
+                        <p class="muted small" data-field="policyNote"></p>
+                        <label class="dash-switch"><input type="checkbox" name="online"><span>This was an online order</span></label>
+                      </div>
+                    </div>
+                    <p class="account-msg bad" data-field="addMsg"></p>
+                    <div class="dash-row dash-edit-actions">
+                      <span class="muted small" data-field="queueNote"></span>
+                      <button class="btn btn-ghost btn-sm" type="button" data-action="closeAdd">Cancel</button>
+                      <button class="btn btn-primary btn-sm" type="submit">Save receipt</button>
+                    </div>
+                  </form>
+                </div>
+              </dialog>
+
+              <!-- One purchase -->
+              <dialog class="dash-dialog dash-dialog-wide" data-dialog="detail">
+                <div class="add-wrap" data-detail></div>
+              </dialog>
               <dialog class="dash-dialog" data-dialog="edit">
                 <form class="dash-edit" data-form="edit" novalidate>
                   <div class="dash-card-head"><h3>Edit purchase</h3><button class="linkish" type="button" data-action="closeEdit" aria-label="Close">Close</button></div>
@@ -293,6 +394,7 @@
   </footer>
   <script src="site.js?v=20261221a" defer></script>
   <script src="account-config.js?v=20261219d"></script>
-  <script type="module" src="account.js?v=20261219d"></script>
+  <script src="assets/vendor/qrcode.js?v=1.4.4"></script>
+  <script type="module" src="account.js?v=20261221a"></script>
 </body>
 </html>
