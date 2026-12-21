@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261222c">
+  <link rel="stylesheet" href="styles.css?v=20261223a">
 </head>
 <body>
   <nav class="nav">
@@ -46,6 +46,7 @@
 
       <!-- Signed out -->
       <div class="account-card" data-when="out" hidden>
+        <p class="invite-banner" data-when="invited" hidden>🎁 A friend invited you. Create your free account and you both get <strong>5 extra Copilot checks</strong>.</p>
         <button class="btn btn-ghost account-google" type="button" data-action="google">
           <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
           Continue with Google
@@ -76,9 +77,10 @@
               <a href="#copilot" role="tab" data-tab="copilot">Copilot</a>
               <a href="#purchases" role="tab" data-tab="purchases">Purchases</a>
               <a href="#money" role="tab" data-tab="money">Money back</a>
+              <a href="#insights" role="tab" data-tab="insights">Insights</a>
               <a href="#plan" role="tab" data-tab="plan">Plan &amp; billing</a>
               <a href="#invite" role="tab" data-tab="invite">Invite friends</a>
-              <a href="#email" role="tab" data-tab="email">Email receipts</a>
+              <a href="#email" role="tab" data-tab="email">Email receipts <span class="tab-count" data-field="mailCount" hidden></span></a>
               <a href="#settings" role="tab" data-tab="settings">Settings</a>
             </nav>
             <button class="linkish dash-signout" type="button" data-action="signout">Sign out</button>
@@ -223,6 +225,27 @@
               </div>
             </section>
 
+            <!-- Insights -->
+            <section class="dash-panel" data-panel="insights" hidden>
+              <div class="dash-head">
+                <div>
+                  <h2 class="dash-h">Insights</h2>
+                  <p class="muted">Where your money goes, what you returned and what you got back.</p>
+                  <p class="ins-printed" data-ins-printed></p>
+                </div>
+                <div class="dash-row no-print">
+                  <select data-input="period" aria-label="Period">
+                    <option value="year">This year</option>
+                    <option value="12m">Last 12 months</option>
+                    <option value="last">Last year</option>
+                    <option value="all">All time</option>
+                  </select>
+                  <button class="btn btn-ghost btn-sm" type="button" data-ins="print">Print or save as PDF</button>
+                </div>
+              </div>
+              <div data-ins-body></div>
+            </section>
+
             <!-- Plan -->
             <section class="dash-panel" data-panel="plan" hidden>
               <h2 class="dash-h">Plan &amp; billing</h2>
@@ -285,12 +308,33 @@
                 </div>
                 <p class="muted" data-field="inviteStats"></p>
               </div>
+              <div class="dash-card" data-when="canRedeem" hidden>
+                <h3>Got a code from a friend?</h3>
+                <p class="muted small">New accounts can use a friend's code in their first 30 days. You both get 5 extra Copilot checks.</p>
+                <form class="card-form" data-form="redeem" novalidate>
+                  <input name="code" maxlength="8" autocomplete="off" spellcheck="false" placeholder="Friend's code, like K7Q2MX" aria-label="Friend's code">
+                  <button class="btn btn-primary btn-sm" type="submit">Use code</button>
+                </form>
+              </div>
             </section>
 
             <!-- Email receipts -->
             <section class="dash-panel" data-panel="email" hidden>
               <h2 class="dash-h">Email receipts</h2>
-              <p class="muted">Forward order confirmations and e-receipts. They show up in the app, ready to save.</p>
+              <p class="muted">Forward order confirmations and e-receipts to your address. Save them here, or the app saves them when you open it.</p>
+              <div class="dash-card dash-alerts" data-when="gmailConfirm" hidden>
+                <h3>Confirm forwarding from Gmail</h3>
+                <p class="muted small">Gmail sent a confirmation to your ReturnGuards address. Confirm it so your receipts can be forwarded automatically.</p>
+                <div class="dash-row">
+                  <a class="btn btn-primary btn-sm" data-field-href="confirmUrl" target="_blank" rel="noopener noreferrer" hidden>Confirm in Gmail</a>
+                  <span class="dash-code dash-code-sm" data-when="confirmCode" hidden><span data-field="confirmCode"></span><button class="btn btn-ghost btn-sm" type="button" data-copy="confirmCode">Copy</button></span>
+                  <button class="linkish" type="button" data-action="confirmDone">Done, hide this</button>
+                </div>
+              </div>
+              <div class="dash-card">
+                <div class="dash-card-head"><h3>Waiting to be saved</h3><span class="muted small" data-field="mailNote"></span></div>
+                <ul class="dash-list" data-list="emails"></ul>
+              </div>
               <div class="dash-card">
                 <h3>Your private address</h3>
                 <p class="muted small">Works from any email account. Keep it to yourself.</p>
@@ -319,6 +363,19 @@
                   <dt>Member since</dt><dd data-field="since"></dd>
                 </dl>
                 <button class="linkish" type="button" data-action="password" hidden>Send me a password reset email</button>
+              </div>
+              <div class="dash-card">
+                <h3>Your country</h3>
+                <p class="muted small">Used for return rules, prices and stores when a receipt or product doesn't say where it's from. Saved for this account.</p>
+                <select data-input="country" aria-label="Your country"></select>
+              </div>
+              <div class="dash-card dash-getapp">
+                <div>
+                  <h3>Get the app</h3>
+                  <p class="muted small">Scan receipts in a second, get reminders before return deadlines, and use Copilot in the store. Sign in with this same account and everything is there.</p>
+                  <a class="btn btn-primary btn-sm" href="https://play.google.com/store/apps/details?id=com.returnguards.app" target="_blank" rel="noopener">Get it on Google Play</a>
+                </div>
+                <div class="dash-qr" data-qr-app aria-label="QR code to get the app on Google Play"></div>
               </div>
               <div class="dash-card">
                 <h3>Weekly summary email</h3>
@@ -487,6 +544,6 @@
   <script src="site.js?v=20261221a" defer></script>
   <script src="account-config.js?v=20261219d"></script>
   <script src="assets/vendor/qrcode.js?v=1.4.4"></script>
-  <script type="module" src="account.js?v=20261222b"></script>
+  <script type="module" src="account.js?v=20261223a"></script>
 </body>
 </html>

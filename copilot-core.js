@@ -267,7 +267,12 @@ export function createCopilot(root, opts) {
   select.addEventListener('change', (e) => localStorage.setItem('rgCountry', e.target.value));
 
   let left = null;
-  const allowanceText = (s) => (s.left == null ? 'Unlimited checks' : `${s.left} of ${s.allowance} checks left this month`);
+  const allowanceText = (s) => {
+    if (s.left == null) return 'Unlimited checks';
+    const month = Math.max(0, s.allowance - s.used);
+    const bonus = s.bonusLeft || 0;
+    return bonus ? `${month} of ${s.allowance} checks left this month, plus ${bonus} from invites` : `${s.left} of ${s.allowance} checks left this month`;
+  };
   async function refreshAllowance() {
     try {
       const s = await call('webCopilot', { action: 'status' }, 15000);

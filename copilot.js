@@ -7,7 +7,7 @@ import {
   signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFunctions } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
-import { createCopilot } from './copilot-core.js?v=20261222a';
+import { createCopilot } from './copilot-core.js?v=20261223a';
 
 const cfg = window.RG_CONFIG;
 const app = initializeApp(cfg.firebase);

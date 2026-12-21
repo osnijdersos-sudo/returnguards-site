@@ -1,17 +1,20 @@
 // Account dashboard: sign in with the app's Firebase account, then overview, purchases (synced from the
 // app, read-only here), plan and billing (entitlements/{uid}, written by the Paddle webhook; Paddle
-// checkout and portal), invite code, email-in address and settings (name, export, delete account).
+// checkout and portal), insights, invite code (and a friend's code), email-in address with the emails waiting
+// to be saved, and settings (name, country, the app, export, delete account).
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword,
   sendPasswordResetEmail, signOut, updateProfile, reauthenticateWithPopup, reauthenticateWithCredential,
   EmailAuthProvider, signInWithCustomToken, createUserWithEmailAndPassword, sendEmailVerification,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, doc, collection, getDocs, getDoc, setDoc, updateDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { getFirestore, doc, collection, getDocs, getDoc, setDoc, updateDoc, onSnapshot, query, where } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
-import { initReceipts } from './receipts.js?v=20261222b';
+import { initReceipts } from './receipts.js?v=20261223a';
 import { initHelp } from './help.js?v=20261222b';
-import { initCopilotTab } from './copilot-tab.js?v=20261222a';
+import { initCopilotTab } from './copilot-tab.js?v=20261223a';
+import { initInsights } from './insights.js?v=20261223a';
+import { CODES, localName, guessCountry } from './copilot-core.js?v=20261223a';
 
 const cfg = window.RG_CONFIG;
 const app = initializeApp(cfg.firebase);
@@ -82,6 +85,19 @@ if (pendingLogin) {
     });
 }
 
+// ------------------------------------------------------------------ invited by a friend (account.html?invite=CODE)
+// The code is kept until this browser signs in; a new account then redeems it (redeemReferral).
+{
+  const q = new URLSearchParams(location.search);
+  const code = String(q.get('invite') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length === 6) localStorage.setItem('rgInvite', code);
+  if (q.has('invite')) {
+    q.delete('invite');
+    history.replaceState(null, '', `${location.pathname}${q.toString() ? `?${q}` : ''}${location.hash}`);
+  }
+  $$('[data-when="invited"]').forEach((el) => (el.hidden = !localStorage.getItem('rgInvite')));
+}
+
 // ------------------------------------------------------------------ sign in
 $('[data-action="google"]').addEventListener('click', () => signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => say(explain(e), true)));
 let creating = false;
@@ -119,16 +135,17 @@ $('[data-action="reset"]').addEventListener('click', () => {
 $$('[data-action="signout"]').forEach((b) => b.addEventListener('click', () => signOut(auth)));
 
 // ------------------------------------------------------------------ tabs
-const TABS = ['overview', 'copilot', 'purchases', 'money', 'plan', 'invite', 'email', 'settings'];
+const TABS = ['overview', 'copilot', 'purchases', 'money', 'insights', 'plan', 'invite', 'email', 'settings'];
 const loaded = new Set();
 function openTab(name, push = true) {
   if (!TABS.includes(name)) name = 'overview';
   $$('[data-tab]').forEach((a) => a.setAttribute('aria-selected', String(a.dataset.tab === name)));
   $$('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== name));
   if (push && location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
+  if (name === 'insights' && auth.currentUser) ins.render(); // drawn at the panel's width, now that it's visible
   if (auth.currentUser && !loaded.has(name)) {
     loaded.add(name);
-    ({ invite: loadInvite, email: loadInbox, copilot: () => cop.refreshAllowance() })[name]?.();
+    ({ invite: loadInvite, email: loadInbox, copilot: () => cop.refreshAllowance(), settings: drawAppQr })[name]?.();
   }
 }
 $$('[data-tab], [data-tab-link]').forEach((a) => a.addEventListener('click', (ev) => {
@@ -145,6 +162,8 @@ let planLoaded = false;
 let receipts = [];
 let savings = [];
 let bonus = 0;
+let referredBy = null;
+let inbox = [];
 
 onAuthStateChanged(auth, (user) => {
   unsubs.forEach((u) => u());
@@ -153,6 +172,8 @@ onAuthStateChanged(auth, (user) => {
   planLoaded = false;
   receipts = [];
   savings = [];
+  inbox = [];
+  referredBy = null;
   loaded.clear();
   say('');
   if (!user) return pendingLogin ? show('loading') : show('out');
@@ -172,10 +193,18 @@ onAuthStateChanged(auth, (user) => {
   }, () => renderPlan()));
   unsubs.push(onSnapshot(doc(db, 'rewards', user.uid), (snap) => {
     bonus = snap.exists() ? Number(snap.data().copilotBonus || 0) : 0;
+    referredBy = snap.exists() ? snap.data().referredBy || null : null;
     renderPlan();
+    renderRedeem();
+  }, () => {}));
+  unsubs.push(onSnapshot(query(collection(db, 'users', user.uid, 'inbox'), where('status', 'in', ['new', 'confirm'])), (snap) => {
+    inbox = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (a.receivedAt?.toMillis?.() || 0) - (b.receivedAt?.toMillis?.() || 0));
+    renderInbox();
   }, () => {}));
   loadPurchases(user.uid);
   loadPrefs(user.uid);
+  redeemPending(user);
 });
 
 // ------------------------------------------------------------------ profile
@@ -233,8 +262,9 @@ async function loadPurchases(uid) {
   renderOverview();
   renderPurchases();
   help.renderTab();
+  ins.render();
   help.sync().catch(() => {});
-  cop.after().catch(() => {});
+  cop.after().catch(() => {}).finally(() => ins.render());
 }
 
 /** Amounts per currency, shown as the largest one plus "+ n more". */
@@ -331,7 +361,8 @@ function renderPlan() {
 }
 
 // ------------------------------------------------------------------ invite
-const inviteLink = (code) => `https://play.google.com/store/apps/details?id=com.returnguards.app&referrer=rg_${code}`;
+// A website link works for everybody (any phone or computer); the app's own invite opens Google Play.
+const inviteLink = (code) => `https://returnguards.com/account.html?invite=${code}`;
 let invite = null;
 async function loadInvite() {
   try {
@@ -349,7 +380,7 @@ async function loadInvite() {
 }
 $('[data-action="shareInvite"]').addEventListener('click', async () => {
   if (!invite) return;
-  const text = `I use ReturnGuards to check products before I buy and never miss a return deadline. Use my code ${invite} and we both get ${REWARD} free Copilot checks:`;
+  const text = `I use ReturnGuards to check products before I buy and never miss a return deadline. Sign up with my link (or code ${invite}) and we both get ${REWARD} free Copilot checks:`;
   if (navigator.share) {
     navigator.share({ title: 'ReturnGuards', text, url: inviteLink(invite) }).catch(() => {});
   } else {
@@ -357,6 +388,58 @@ $('[data-action="shareInvite"]').addEventListener('click', async () => {
     say('Invite copied. Paste it in a message to a friend.');
   }
 });
+
+// A friend's code: new accounts only (the server checks the first 30 days too).
+const NEW_ACCOUNT_DAYS = 30;
+const isNewAccount = (user) => Date.now() - new Date(user.metadata.creationTime).getTime() < NEW_ACCOUNT_DAYS * DAY;
+function renderRedeem() {
+  const user = auth.currentUser;
+  $('[data-when="canRedeem"]').hidden = !user || referredBy || !isNewAccount(user);
+}
+const redeemErrors = {
+  'bad-code': 'That code doesn\'t exist. Check it with your friend.',
+  'own-code': 'That\'s your own code. Send it to a friend instead.',
+  'already-used': 'You already used a friend\'s code.',
+  'not-new': 'Codes work for new accounts only, in their first 30 days.',
+  'account-needed': 'Sign in with Google or email first.',
+};
+async function redeem(code) {
+  const { bonus: got } = await call('redeemReferral', { code });
+  say(`Done! You and your friend both got ${got || REWARD} extra Copilot checks.`);
+  cop.refreshAllowance();
+}
+$('[data-form="redeem"]').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const code = String(new FormData(ev.target).get('code')).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 6) return say('A code has 6 letters and numbers.', true);
+  const b = $('button', ev.target);
+  b.disabled = true;
+  try {
+    await redeem(code);
+    ev.target.reset();
+  } catch (e) {
+    say(redeemErrors[e?.message] || 'Couldn\'t use that code right now. Try again.', true);
+  } finally {
+    b.disabled = false;
+  }
+});
+/** Arrived through a friend's link: use the code once this (new) account is signed in. */
+async function redeemPending(user) {
+  const code = localStorage.getItem('rgInvite');
+  if (!code) return;
+  $$('[data-when="invited"]').forEach((el) => (el.hidden = true));
+  if (!isNewAccount(user)) return localStorage.removeItem('rgInvite');
+  try {
+    await redeem(code);
+    localStorage.removeItem('rgInvite');
+  } catch (e) {
+    if (e?.message === 'account-needed') return; // tried again after signing in properly
+    if (redeemErrors[e?.message]) {
+      localStorage.removeItem('rgInvite');
+      if (e.message !== 'already-used') say(`Your friend's invite: ${redeemErrors[e.message]}`, true);
+    }
+  }
+}
 
 // ------------------------------------------------------------------ email receipts
 function renderSenders(senders = []) {
@@ -379,6 +462,63 @@ async function loadInbox(rotate = false) {
     field('inboxAddress', 'Not available right now');
   }
 }
+// Emails waiting in users/{uid}/inbox: the app saves them when it's open; here they're saved by hand.
+const waitingMails = () => inbox.filter((m) => m.status === 'new');
+const mailDate = (m) => m.date || (m.receivedAt?.toDate ? m.receivedAt.toDate().toISOString() : null);
+function renderInbox() {
+  const mails = waitingMails();
+  const n = mails.length;
+  $$('[data-field="mailCount"]').forEach((el) => { el.textContent = String(n); el.hidden = !n; });
+  field('mailNote', n ? `${n} email${n === 1 ? '' : 's'}` : '');
+  $('[data-list="emails"]').innerHTML = mails.map((m) => {
+    const files = (m.files || []).map((f) => f.name).filter(Boolean);
+    return `<li class="mail-row"><div><strong>${esc(m.subject || '(no subject)')}</strong>
+      <span class="muted small">${[esc(m.from), short(mailDate(m)), files.length ? `📎 ${esc(files.join(', ')).slice(0, 80)}` : ''].filter(Boolean).join(' · ')}</span></div>
+      <div class="watch-actions"><button class="btn btn-primary btn-sm" type="button" data-mail="review" data-id="${esc(m.id)}">Review and save</button>
+      <button class="linkish" type="button" data-mail="skip" data-id="${esc(m.id)}">Skip</button></div></li>`;
+  }).join('') || '<li class="dash-empty">No emails waiting. Forward a receipt to your address above and it shows up here within a minute.</li>';
+
+  const c = inbox.filter((m) => m.status === 'confirm').pop();
+  $('[data-when="gmailConfirm"]').hidden = !c;
+  const url = /^https:\/\/mail(-settings)?\.google\.com\//.test(c?.confirmUrl || '') ? c.confirmUrl : '';
+  const a = $('[data-field-href="confirmUrl"]');
+  a.hidden = !url;
+  if (url) a.href = url;
+  field('confirmCode', c?.confirmCode || '');
+  $('[data-when="confirmCode"]').hidden = !c?.confirmCode;
+  cop.render();
+}
+/** For the overview's "Needs your attention". */
+function mailAlerts() {
+  const mails = waitingMails();
+  const out = [];
+  if (inbox.some((m) => m.status === 'confirm')) out.push('<li data-go="email" tabindex="0"><span class="dash-store">✉️ Confirm Gmail forwarding</span><span class="muted">One click so receipts forward automatically</span><span class="dash-when soon">Confirm</span></li>');
+  if (mails.length) {
+    out.push(`<li data-go="email" tabindex="0"><span class="dash-store">✉️ ${mails.length} emailed receipt${mails.length === 1 ? '' : 's'} waiting</span>
+      <span class="muted">${esc(mails[0].subject || mails[0].from || '').slice(0, 60)}</span><span class="dash-when">Review</span></li>`);
+  }
+  return out;
+}
+$('[data-list="alerts"]').addEventListener('click', (ev) => { if (ev.target.closest('[data-go]')) openTab(ev.target.closest('[data-go]').dataset.go); });
+$('[data-list="alerts"]').addEventListener('keydown', (ev) => {
+  const go = ev.target.closest('[data-go]');
+  if (go && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openTab(go.dataset.go); }
+});
+$('[data-list="emails"]').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-mail]');
+  const m = b && inbox.find((x) => x.id === b.dataset.id);
+  if (!m) return;
+  if (b.dataset.mail === 'review') return rc.openFromEmail(m);
+  if (!confirm('Skip this email? It\'s removed and not saved as a receipt.')) return;
+  b.disabled = true;
+  await rc.skipEmail(m);
+  say('Email skipped.');
+});
+$('[data-action="confirmDone"]').addEventListener('click', async () => {
+  const c = inbox.filter((m) => m.status === 'confirm');
+  await Promise.all(c.map((m) => updateDoc(doc(db, 'users', auth.currentUser.uid, 'inbox', m.id), { status: 'done' }).catch(() => {})));
+});
+
 $('[data-action="rotateInbox"]').addEventListener('click', () => {
   if (confirm('Get a new private address? The old one stops working right away.')) loadInbox(true);
 });
@@ -512,7 +652,7 @@ function openEdit(id) {
 
 // ------------------------------------------------------------------ add / open / delete receipts (receipts.js)
 const h = { $, $$, esc, money, short, daysLeft, warrantyEnd, itemText, isDone, say, field };
-const changed = () => { renderOverview(); renderPurchases(); help.renderTab(); cop.render(); };
+const changed = () => { renderOverview(); renderPurchases(); help.renderTab(); cop.render(); ins.render(); };
 const rc = initReceipts({
   app, auth, db, functions, h,
   receipts: () => receipts,
@@ -522,6 +662,7 @@ const rc = initReceipts({
   changed,
   openEdit: (id) => openEdit(id),
   extras: (r) => cop.detailHtml(r) + help.detailHtml(r),
+  emailDone: (id) => { inbox = inbox.filter((m) => m.id !== id); renderInbox(); },
   onExtra: async (act, r, el) => { if (!(await cop.detailAction(act, r, el))) help.detailAction(act, r); },
 });
 const help = initHelp({
@@ -537,9 +678,16 @@ const help = initHelp({
 const cop = initCopilotTab({
   auth, db, functions, h,
   receipts: () => receipts,
+  extraAlerts: () => mailAlerts(),
   changed,
   openDetail: (id) => rc.openDetail(id),
   openTab: (name) => openTab(name),
+});
+const ins = initInsights({
+  h,
+  receipts: () => receipts,
+  savings: () => savings,
+  copilotHistory: () => cop.history(),
 });
 $$('[data-action="closeEdit"]').forEach((b) => b.addEventListener('click', () => dialog.close()));
 
@@ -591,12 +739,47 @@ editForm.addEventListener('submit', async (ev) => {
   }
 });
 
+// ------------------------------------------------------------------ country + the app
+// The country is kept per browser (rgCountry, used by receipts, Copilot and help) and on the profile
+// (webCountry), so another computer starts with it too.
+const countryBox = $('[data-input="country"]');
+function renderCountry(cc) {
+  const pick = CODES.includes(cc) ? cc : guessCountry(); // what the site assumes until one is chosen
+  countryBox.innerHTML = `<option value="">Choose your country</option>${CODES.map((k) => [k, localName(k)]).sort((a, b) => a[1].localeCompare(b[1]))
+    .map(([k, n]) => `<option value="${k}"${k === pick ? ' selected' : ''}>${esc(n)}</option>`).join('')}`;
+}
+renderCountry('');
+countryBox.addEventListener('change', async () => {
+  const cc = countryBox.value;
+  if (!cc) return;
+  localStorage.setItem('rgCountry', cc);
+  try {
+    await setDoc(doc(db, 'users', auth.currentUser.uid), { webCountry: cc }, { merge: true });
+    say(`Country set to ${localName(cc)}.`);
+  } catch {
+    say('Saved on this computer. Couldn\'t save it to your account right now.', true);
+  }
+});
+function drawAppQr() {
+  const box = $('[data-qr-app]');
+  if (!box || box.firstChild || !window.qrcode) return;
+  const qr = window.qrcode(0, 'M');
+  qr.addData('https://play.google.com/store/apps/details?id=com.returnguards.app&referrer=utm_source%3Dwebsite%26utm_medium%3Daccount');
+  qr.make();
+  box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+}
+
 // ------------------------------------------------------------------ weekly summary email
 const weeklyBox = $('[data-input="weekly"]');
 async function loadPrefs(uid) {
   try {
     const snap = await getDoc(doc(db, 'users', uid));
     weeklyBox.checked = snap.exists() ? snap.data().weeklySummary !== false : true;
+    const cc = snap.exists() ? snap.data().webCountry : null;
+    if (cc && CODES.includes(cc)) {
+      if (!localStorage.getItem('rgCountry')) localStorage.setItem('rgCountry', cc);
+      renderCountry(localStorage.getItem('rgCountry'));
+    }
   } catch {
     weeklyBox.checked = true;
   }

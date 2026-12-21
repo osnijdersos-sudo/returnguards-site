@@ -3,10 +3,11 @@
 // price drops and card benefits inside a purchase come from help.js (ctx.extras / ctx.onExtra).
 // Receipts are written in the app's own format to users/{uid}/receipts/{id} (photo in Storage at
 // receipts/{uid}/{id}.jpg|pdf), so the app picks them up at its next start like any synced receipt.
+// Emailed receipts (users/{uid}/inbox, from the postmarkInbound function) open in the same review: openFromEmail.
 // Reading a receipt uses the app's prompt and schema (lib/services/gemini_service.dart); the return
 // window follows lib/services/policy_engine.dart (printed on the receipt > the store's published
 // policy > estimate, with the EU/UK 14-day minimum for online orders).
-import { doc, setDoc, updateDoc, deleteDoc, arrayUnion, serverTimestamp, onSnapshot, getDocFromServer } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { doc, setDoc, updateDoc, deleteDoc, arrayUnion, serverTimestamp, onSnapshot, getDocFromServer, runTransaction, deleteField } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 import { httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
 
@@ -120,6 +121,7 @@ export function initReceipts(ctx) {
   let current = null; // { blob, type, preview, scan, policy }
   const queue = [];
   let handoff = null; // { id, unsub, seen:Set }
+  let fromEmail = null; // the inbox email being reviewed: { id, from, subject, date, text, files }
 
   $$('[data-desktop-only]').forEach((el) => (el.hidden = !desktop && !/[?&]qr=1/.test(location.search)));
   let handoffUrl = '';
@@ -134,6 +136,7 @@ export function initReceipts(ctx) {
 
   function openAdd() {
     if (!uid()) return;
+    fromEmail = null;
     current = null;
     queue.length = 0;
     pickSay('');
@@ -292,9 +295,9 @@ export function initReceipts(ctx) {
     const img = $('[data-scan-preview]');
     img.hidden = !prepared.preview;
     if (prepared.preview) img.src = prepared.preview;
-    field('scanStatus', 'Reading your receipt…');
+    field('scanStatus', fromEmail ? 'Reading the email…' : 'Reading your receipt…');
     try {
-      const scan = await readReceipt({ inline_data: { mime_type: prepared.type, data: await toBase64(prepared.blob) } });
+      const scan = await readReceipt(prepared.part || { inline_data: { mime_type: prepared.type, data: await toBase64(prepared.blob) } });
       if (scan.is_receipt === false) throw new Error('not-receipt');
       const cc = String(scan.country || '').toUpperCase();
       scan.country = CODES.includes(cc) ? cc : null;
@@ -305,7 +308,17 @@ export function initReceipts(ctx) {
         printedDays: scan.printed_return_days, printedText: scan.printed_return_policy, estimate: scan.return_window_days, online: scan.is_online_order === true,
       });
       fillReview(scan);
+      if (fromEmail) emailNote();
     } catch (e) {
+      if (fromEmail) {
+        // An email that can't be read: type it in from the email, or close and skip it.
+        current = { ...prepared, part: null, manual: true };
+        fillReview(null);
+        emailNote(e.message === 'not-receipt'
+          ? 'This email doesn\'t look like a receipt or order confirmation. Type the purchase in, or close this and skip the email.'
+          : 'We couldn\'t read this email. Type the purchase in, or close this and try again later.');
+        return;
+      }
       const why = e.message === 'not-receipt' ? 'That doesn\'t look like a receipt or invoice.' : 'Couldn\'t read that receipt. Try a sharper photo.';
       pickSay(`${why} You can also type it in.`);
       current = null;
@@ -500,6 +513,13 @@ export function initReceipts(ctx) {
         button.textContent = 'Looking up the return policy…';
         p = await resolvePolicy({ store, country, type: s.receipt_type || 'product', category: s.category, online });
       }
+      const mail = fromEmail;
+      if (mail && !(await claimEmail(mail)) && !confirm('This email was already saved, probably by the app on your phone. Save it here too?')) {
+        fromEmail = null;
+        ctx.emailDone?.(mail.id);
+        closeAdd();
+        return;
+      }
       const delivery = online ? noon(f.deliveryDate.value) : null;
       const start = delivery || purchase;
       const returnBy = f.returnDeadline.value ? noon(f.returnDeadline.value) : deadlineFor(p, purchase, start);
@@ -541,6 +561,10 @@ export function initReceipts(ctx) {
         webAddedAt: now, updatedAt: serverTimestamp(),
       };
       await setDoc(doc(db, 'users', uid(), 'receipts', id), data);
+      if (mail) {
+        fromEmail = null;
+        await finishEmail(mail, 'done');
+      }
       const saved = { ...data, updatedAt: null };
       ctx.add(saved);
       say(`Saved: ${store}, return by ${short(saved.returnDeadline)}. It's on your phone too, next time you open the app.`);
@@ -556,6 +580,8 @@ export function initReceipts(ctx) {
       }
     } catch (e) {
       console.warn('save failed', e);
+      // Not saved: the email waits again (unless the save itself went through).
+      if (fromEmail) updateDoc(doc(db, 'users', uid(), 'inbox', fromEmail.id), { status: 'new' }).catch(() => {});
       field('addMsg', 'Couldn\'t save. Check your connection and try again.');
     } finally {
       button.disabled = false;
@@ -568,6 +594,77 @@ export function initReceipts(ctx) {
     if (!n) return false;
     scanNext(n);
     return true;
+  }
+
+  // ---------------------------------------------------------------- emailed receipts
+  /** One email is one purchase (inbox_service.dart bestFile): the receipt, else the invoice, else the first file. */
+  function bestFile(files) {
+    const rank = (f) => {
+      const n = String(f.name || f.path || '').toLowerCase();
+      if (/receipt|recibo|bon|kassa|quittung|ticket|reçu|recu|ricevuta/.test(n)) return 0;
+      if (/invoice|factura|factuur|rechnung|facture|fattura/.test(n)) return 1;
+      return 2;
+    };
+    return [...files].sort((a, b) => rank(a) - rank(b))[0] || null;
+  }
+  const emailNote = (extra) => {
+    const note = [extra || $('[data-field="reviewNote"]').textContent, `From your email “${fromEmail.subject || fromEmail.from || 'receipt'}”.`].filter(Boolean).join(' ');
+    field('reviewNote', note);
+    $('[data-field="reviewNote"]').hidden = false;
+  };
+
+  /** Reads an email in the review dialog: its attached receipt or invoice, else the email text. */
+  async function openFromEmail(mail) {
+    if (!uid()) return;
+    openAdd();
+    if (left() <= 0) return pickSay('You\'ve used this month\'s free receipts. Premium has no limit (Plan & billing).');
+    fromEmail = mail;
+    step('scan');
+    $('[data-scan-preview]').hidden = true;
+    field('scanStatus', 'Opening the email…');
+    const text = `From: ${mail.from || ''}\nSubject: ${mail.subject || ''}\nDate: ${mail.date || ''}\n\n${mail.text || ''}`;
+    const textPart = { part: { text: `This is an order or receipt email.\n\n${text}` } };
+    let prepared = null;
+    const file = bestFile((mail.files || []).filter((f) => f?.path));
+    if (file) {
+      try {
+        // Through the server: browsers can't download from the bucket directly (no CORS for downloads).
+        const r = await call('inboxFile', { id: mail.id, path: file.path }, 60000);
+        const bytes = Uint8Array.from(atob(r.data), (ch) => ch.charCodeAt(0));
+        prepared = await prepare(new File([bytes], file.name || 'attachment', { type: r.type || file.type || '' }));
+      } catch (e) {
+        console.warn('email attachment', e?.code || e?.message);
+      }
+    }
+    if (fromEmail !== mail) return; // closed meanwhile
+    if (!prepared && String(mail.text || '').trim().length < 40) {
+      current = { manual: true };
+      fillReview(null);
+      return emailNote('This email has no receipt we can read. Type the purchase in, or close this and skip the email.');
+    }
+    scanNext(prepared || textPart);
+  }
+
+  /** Like the app: take the email only if nobody (the app on a phone) has taken it yet. */
+  async function claimEmail(mail) {
+    const r = doc(db, 'users', uid(), 'inbox', mail.id);
+    try {
+      return await runTransaction(db, async (tx) => {
+        const snap = await tx.get(r);
+        if (!snap.exists() || snap.data().status !== 'new') return false;
+        tx.update(r, { status: 'processing', claimedAt: serverTimestamp() });
+        return true;
+      });
+    } catch {
+      return false;
+    }
+  }
+
+  /** Saved or skipped: mark it, and remove the email text and attachments (like the app does). */
+  async function finishEmail(mail, status) {
+    await updateDoc(doc(db, 'users', uid(), 'inbox', mail.id), { status, text: deleteField(), doneAt: serverTimestamp() }).catch(() => {});
+    (mail.files || []).forEach((f) => f?.path && deleteObject(ref(storage, f.path)).catch(() => {}));
+    ctx.emailDone?.(mail.id);
   }
 
   /** The manufacturer warranty of the main item, like the app does after a scan. Shown when it arrives. */
@@ -719,5 +816,5 @@ ${img && !isPdf ? `<img src="${esc(img)}" alt="Original receipt">` : ''}
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
-  return { openAdd, openDetail, renderAllowance, counterView };
+  return { openAdd, openDetail, renderAllowance, counterView, openFromEmail, skipEmail: (mail) => finishEmail(mail, 'skipped') };
 }

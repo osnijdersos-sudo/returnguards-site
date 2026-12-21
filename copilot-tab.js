@@ -4,7 +4,7 @@
 // recalls on purchases (users/{uid}/recalls + recallChecks, like lib/services/recall_service.dart: CPSC brand
 // search, then Gemini decides per item whether a recall really covers it).
 import { doc, setDoc, updateDoc, deleteDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { createCopilot, offersPrompt, goodOffers, countryName, localName, cpscSearch, judgeRecalls } from './copilot-core.js?v=20261222a';
+import { createCopilot, offersPrompt, goodOffers, countryName, localName, cpscSearch, judgeRecalls } from './copilot-core.js?v=20261223a';
 
 const DAY = 86400000;
 const WATCH_DAYS = 60;
@@ -207,9 +207,10 @@ export function initCopilotTab(ctx) {
     renderAlerts();
   }
 
-  /** The overview's "Needs your attention": recalls on purchases and price drops on watches. */
+  /** The overview's "Needs your attention": emails waiting (from account.js), recalls on purchases and price drops on watches. */
   function renderAlerts() {
     const items = [
+      ...(ctx.extraAlerts?.() || []),
       ...liveRecalls().map((m) => { const r = ctx.receipts().find((x) => x.id === m.receiptId); return `<li data-open="${esc(m.receiptId)}" tabindex="0"><span class="dash-store">🛑 ${m.verdict === 'yes' ? 'Safety recall' : 'Possible recall'}</span><span class="muted">${esc(m.item)}${r ? ` · ${esc(r.store)}` : ''}</span><span class="dash-when urgent">Check it</span></li>`; }),
       ...watches.filter((w) => w.drop).map((w) => `<li data-cp-tab tabindex="0"><span class="dash-store">📉 Price dropped</span><span class="muted">${esc(w.name)}: ${esc(money(w.drop.price, w.currency))} at ${esc(w.drop.store)}</span><span class="dash-when good">was ${esc(money(w.drop.from, w.currency))}</span></li>`),
     ];
@@ -245,5 +246,5 @@ export function initCopilotTab(ctx) {
     await checkRecalls().catch(() => {});
   }
 
-  return { load, after, render, detailHtml, detailAction, refreshAllowance: () => copilot.refreshAllowance() };
+  return { load, after, render, history: () => history, detailHtml, detailAction, refreshAllowance: () => copilot.refreshAllowance() };
 }
