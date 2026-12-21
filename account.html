@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261222b">
+  <link rel="stylesheet" href="styles.css?v=20261222c">
 </head>
 <body>
   <nav class="nav">
@@ -73,6 +73,7 @@
             <span class="dash-badge" data-field="planBadge">Free</span>
             <nav class="dash-tabs" role="tablist" aria-label="Account sections">
               <a href="#overview" role="tab" data-tab="overview">Overview</a>
+              <a href="#copilot" role="tab" data-tab="copilot">Copilot</a>
               <a href="#purchases" role="tab" data-tab="purchases">Purchases</a>
               <a href="#money" role="tab" data-tab="money">Money back</a>
               <a href="#plan" role="tab" data-tab="plan">Plan &amp; billing</a>
@@ -93,7 +94,14 @@
                   <h2 class="dash-h">Hi <span data-field="firstName">there</span></h2>
                   <p class="muted">Everything ReturnGuards is keeping an eye on for you, here and in the app.</p>
                 </div>
-                <button class="btn btn-primary btn-sm" type="button" data-action="add">+ Add a receipt</button>
+                <div class="dash-row">
+                  <a class="btn btn-primary btn-sm" href="#copilot" data-tab-link="copilot">Check a product</a>
+                  <button class="btn btn-ghost btn-sm" type="button" data-action="add">+ Add a receipt</button>
+                </div>
+              </div>
+              <div class="dash-card dash-alerts" data-when="alerts" hidden>
+                <div class="dash-card-head"><h3>Needs your attention</h3></div>
+                <ul class="dash-list" data-list="alerts"></ul>
               </div>
               <div class="dash-stats">
                 <div class="dash-stat"><small>Returns still open</small><strong data-field="openReturns">–</strong><span data-field="openReturnsNote"></span></div>
@@ -108,6 +116,50 @@
               <div class="dash-card dash-promo" data-when="promo">
                 <div><h3>Get free Copilot checks</h3><p>Invite a friend and you both get <strong>5 extra checks</strong>.</p></div>
                 <a class="btn btn-primary btn-sm" href="#invite" data-tab-link="invite">Invite friends</a>
+              </div>
+            </section>
+
+            <!-- Copilot -->
+            <section class="dash-panel" data-panel="copilot" hidden>
+              <div class="dash-head">
+                <div>
+                  <h2 class="dash-h">Copilot</h2>
+                  <p class="muted">Check it before you buy it: cheaper shops, real reviews, the return policy, the warranty and safety recalls.</p>
+                </div>
+                <span class="cp-left" data-field="cpLeft"></span>
+              </div>
+              <form class="dash-card cp-form" data-form="check" novalidate>
+                <label class="cp-photo">
+                  <input type="file" accept="image/*" capture="environment" name="photo" hidden>
+                  <span class="cp-photo-empty"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><strong>Take or choose a photo</strong><small>A price tag, the box, the product or a screenshot of a shop page</small></span>
+                  <img data-preview alt="" hidden>
+                </label>
+                <div class="account-or"><span>or</span></div>
+                <label>Product link or name<input name="text" type="text" placeholder="https://… or e.g. Sony WH-1000XM5" autocomplete="off"></label>
+                <div class="cp-two">
+                  <label>Where are you buying it? <small class="muted">(optional)</small><input name="store" type="text" placeholder="e.g. Best Buy" autocomplete="off"></label>
+                  <label>Country<select name="country" data-countries></select></label>
+                </div>
+                <button class="btn btn-primary cp-go" type="submit">Check it</button>
+                <p class="account-msg" data-cp-msg role="status"></p>
+              </form>
+              <div class="cp-results" data-results hidden>
+                <div class="dash-card cp-product" data-product></div>
+                <div class="cp-grid">
+                  <section class="dash-card cp-sec" data-sec="offers"><h3>Prices at other shops</h3><div class="cp-body"></div></section>
+                  <section class="dash-card cp-sec" data-sec="trust"><h3>Reviews</h3><div class="cp-body"></div></section>
+                  <section class="dash-card cp-sec" data-sec="policy"><h3>Return policy</h3><div class="cp-body"></div></section>
+                  <section class="dash-card cp-sec" data-sec="warranty"><h3>Warranty</h3><div class="cp-body"></div></section>
+                </div>
+                <p class="fineprint">Prices and policies come from the stores' websites today and can change; check the store's page before you buy. Some shop links may earn ReturnGuards a small commission. It never changes which shops we show or their order.</p>
+              </div>
+              <div class="dash-card">
+                <div class="dash-card-head"><h3>Price watches</h3></div>
+                <ul class="dash-list" data-list="watches"></ul>
+              </div>
+              <div class="dash-card">
+                <div class="dash-card-head"><h3>Your checks</h3></div>
+                <ul class="dash-list" data-list="cpHistory"></ul>
               </div>
             </section>
 
@@ -435,6 +487,6 @@
   <script src="site.js?v=20261221a" defer></script>
   <script src="account-config.js?v=20261219d"></script>
   <script src="assets/vendor/qrcode.js?v=1.4.4"></script>
-  <script type="module" src="account.js?v=20261222a"></script>
+  <script type="module" src="account.js?v=20261222b"></script>
 </body>
 </html>

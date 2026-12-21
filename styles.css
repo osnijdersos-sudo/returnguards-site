@@ -1123,3 +1123,28 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
 @media (max-width: 700px) {
   .assist-choices, .dash-stats.three { grid-template-columns: 1fr; }
 }
+
+/* ---------- Copilot in the account: recalls, watches, history ---------- */
+.cp-recalls:empty, .cp-actions:empty { display: none; }
+.cp-recalls { margin-top: 8px; }
+.cp-flag.recall { background: #fef2f2; color: #991b1b; }
+.cp-flag.recall a { color: inherit; font-weight: 700; }
+.cp-actions { margin-top: 12px; }
+.cp-actions .dash-row { gap: 8px 12px; }
+.assist-note.bad { background: #fef2f2; color: #991b1b; }
+.assist-note.bad a, .assist-note.bad .linkish { color: #991b1b; font-weight: 700; }
+.recall-note { margin: 0 0 12px; }
+.recall-note .dash-row { margin-top: 4px; gap: 14px; }
+.watch-row, .hist-row { display: flex !important; flex-wrap: nowrap !important; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.watch-row > div:first-child, .hist-row > div:first-child { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.watch-row .muted, .hist-row .muted { white-space: normal; }
+.watch-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: flex-end; }
+.watch-row.drop { background: #f0fdf4; margin: 0 -12px; padding: 12px; border-radius: 12px; }
+.bad-text { color: #b91c1c; font-weight: 600; }
+.dash-alerts { border-color: #fecaca; }
+[data-list="alerts"] li { cursor: pointer; }
+[data-list="alerts"] li:hover { background: #f8fafc; }
+@media (max-width: 700px) {
+  .watch-row, .hist-row { flex-direction: column; }
+  .watch-actions { justify-content: flex-start; }
+}

@@ -1,65 +1,49 @@
-// Copilot on the website: the same checks as the app's Copilot (prompts from lib/services/gemini_service.dart and
-// perplexity_service.dart), through the same Cloud Functions. Needs a real account; the monthly allowance is
-// counted by the webCopilot function. Keep the prompts in step with the app when they change there.
+// Copilot on the website (copilot.html): sign in, then the shared Copilot engine (copilot-core.js), the same checks
+// as the app's Copilot through the same Cloud Functions. Needs a real account; the monthly allowance is counted by
+// the webCopilot function. Signed-in users get history and price watches in account.html#copilot.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
+import { getFunctions } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
+import { createCopilot } from './copilot-core.js?v=20261222a';
 
 const cfg = window.RG_CONFIG;
 const app = initializeApp(cfg.firebase);
 const auth = getAuth(app);
 const functions = getFunctions(app, 'us-central1');
-const call = (name, data = {}, timeout = 70000) => httpsCallable(functions, name, { timeout })(data).then((r) => r.data);
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const show = (state) => ['loading', 'out', 'verify', 'in'].forEach((s) => $$(`[data-when="${s}"]`).forEach((el) => (el.hidden = s !== state)));
 const say = (text, bad = false) => $$('[data-msg]').forEach((el) => { el.textContent = text || ''; el.classList.toggle('bad', bad); });
 const field = (name, text) => $$(`[data-field="${name}"]`).forEach((el) => (el.textContent = text ?? ''));
-const money = (n, c) => {
-  try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: c || 'USD' }).format(n);
-  } catch {
-    return `${Number(n).toFixed(2)} ${c || ''}`;
-  }
-};
-const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
 // ------------------------------------------------------------------ device hints
 const ua = navigator.userAgent;
 const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 $(ios ? '[data-ios]' : /Android/.test(ua) ? '[data-android]' : '[data-desktop]').hidden = false;
 
-// ------------------------------------------------------------------ countries
-// Every country, named in the browser's language (Intl.DisplayNames), sorted by name.
-const CODES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
-const shown = new Intl.DisplayNames([navigator.language || 'en'], { type: 'region' });
-const english = new Intl.DisplayNames(['en'], { type: 'region' });
-const COUNTRIES = CODES.map((k) => [k, shown.of(k) || k]).sort((x, y) => x[1].localeCompare(y[1]));
-// Default: the last choice, else the time zone's country (a Dutch user with an English browser is still in NL), else the browser language.
-const TZ = { Amsterdam: 'NL', Brussels: 'BE', Berlin: 'DE', Paris: 'FR', Madrid: 'ES', Rome: 'IT', Lisbon: 'PT', London: 'GB', Dublin: 'IE',
-  Vienna: 'AT', Zurich: 'CH', Stockholm: 'SE', Copenhagen: 'DK', Oslo: 'NO', Helsinki: 'FI', Warsaw: 'PL', Prague: 'CZ', Budapest: 'HU',
-  Bucharest: 'RO', Sofia: 'BG', Athens: 'GR', Belgrade: 'RS', Podgorica: 'ME', Zagreb: 'HR', Ljubljana: 'SI', Bratislava: 'SK',
-  Luxembourg: 'LU', Istanbul: 'TR', Kiev: 'UA', Kyiv: 'UA', Riga: 'LV', Vilnius: 'LT', Tallinn: 'EE', Sarajevo: 'BA', Skopje: 'MK', Tirane: 'AL',
-  Mexico_City: 'MX', Sao_Paulo: 'BR', Buenos_Aires: 'AR', Bogota: 'CO', Santiago: 'CL', Lima: 'PE', Toronto: 'CA', Vancouver: 'CA',
-  Tokyo: 'JP', Seoul: 'KR', Shanghai: 'CN', Hong_Kong: 'HK', Singapore: 'SG', Kolkata: 'IN', Calcutta: 'IN', Dubai: 'AE', Johannesburg: 'ZA',
-  Sydney: 'AU', Melbourne: 'AU', Brisbane: 'AU', Perth: 'AU', Auckland: 'NZ', Manila: 'PH', Jakarta: 'ID', Bangkok: 'TH', Kuala_Lumpur: 'MY' };
-const tzCountry = () => {
+const copilot = createCopilot($('[data-when="in"]'), {
+  functions,
+  say,
+  setLeft: (t) => field('left', t),
+  warrantyNote: 'Many credit cards add extra warranty: <a href="account.html#money">add your cards</a> to see which of yours do.',
+  actions: () => '<p class="small muted">Your checks are saved in <a href="account.html#copilot">your account</a>, where you can also watch the price.</p>',
+  onUpdate: (r) => { if (auth.currentUser) saveHistory(r); },
+});
+
+// Checks made here also show in the account's Copilot history.
+let fs = null;
+async function saveHistory(r) {
   try {
-    const z = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-    return TZ[z.split('/').pop()] || (z.startsWith('America/') ? 'US' : null);
-  } catch { return null; }
-};
-const guess = [localStorage.getItem('rgCountry'), tzCountry(), ...(navigator.languages || [navigator.language]).map((l) => (l.split('-')[1] || '').toUpperCase())]
-  .find((c) => c && CODES.includes(c)) || 'US';
-$('[data-countries]').innerHTML = COUNTRIES.map(([k, n]) => `<option value="${k}"${k === guess ? ' selected' : ''}>${esc(n)}</option>`).join('');
-$('[data-countries]').addEventListener('change', (e) => localStorage.setItem('rgCountry', e.target.value));
-const countryName = (cc) => english.of(cc) || cc; // English, for the prompts and the server
-const localName = (cc) => shown.of(cc) || cc;
+    fs = fs || await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
+    const { getFirestore, doc, setDoc } = fs;
+    const { recalls, fromPhoto, ...rest } = r;
+    await setDoc(doc(getFirestore(app), 'users', auth.currentUser.uid, 'copilotHistory', r.id), { ...rest, recallCount: recalls.length });
+  } catch { /* history is a bonus */ }
+}
 
 // ------------------------------------------------------------------ account
 let creating = true;
@@ -119,7 +103,7 @@ function enter(user) {
   field('email', user.email);
   say('');
   show('in');
-  refreshAllowance();
+  copilot.refreshAllowance();
 }
 
 onAuthStateChanged(auth, (user) => {
@@ -133,302 +117,4 @@ onAuthStateChanged(auth, (user) => {
   const password = user.providerData.length === 1 && user.providerData[0].providerId === 'password';
   if (password && !user.emailVerified) return show('verify');
   enter(user);
-});
-
-let left = null;
-async function refreshAllowance() {
-  try {
-    const s = await call('webCopilot', { action: 'status' }, 15000);
-    left = s.left;
-    field('left', s.left == null ? 'Unlimited checks' : `${s.left} of ${s.allowance} checks left this month`);
-  } catch {
-    field('left', '');
-  }
-}
-
-// ------------------------------------------------------------------ photo
-let photo = null; // base64 JPEG
-const fileInput = $('[name="photo"]');
-fileInput.addEventListener('change', async () => {
-  const file = fileInput.files[0];
-  if (!file) return;
-  try {
-    photo = await shrink(file);
-    const img = $('[data-preview]');
-    img.src = `data:image/jpeg;base64,${photo}`;
-    img.hidden = false;
-    $('.cp-photo-empty').hidden = true;
-  } catch {
-    say('That photo could not be opened. Try another one.', true);
-  }
-});
-
-async function shrink(file, max = 1280) {
-  const bmp = await createImageBitmap(file).catch(async () => {
-    const img = new Image();
-    img.src = URL.createObjectURL(file);
-    await img.decode();
-    return img;
-  });
-  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas');
-  c.width = Math.round(bmp.width * scale);
-  c.height = Math.round(bmp.height * scale);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', 0.85).split(',')[1];
-}
-
-// ------------------------------------------------------------------ AI helpers (same as the app)
-const today = () => new Date().toISOString().slice(0, 10);
-
-async function gemini(models, body) {
-  let last;
-  for (const model of models) {
-    try {
-      const r = await call('aiGemini', { model, body: JSON.stringify(body) }, 60000);
-      if (r.status !== 200) { last = new Error(`gemini ${r.status}`); continue; }
-      const text = JSON.parse(r.body).candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
-      if (text) return JSON.parse(text);
-    } catch (e) {
-      if (e.code === 'functions/resource-exhausted') throw e;
-      last = e;
-    }
-  }
-  throw last || new Error('no answer');
-}
-
-function firstJsonObject(s) {
-  let depth = 0, inString = false, start = -1;
-  for (let i = 0; i < s.length; i++) {
-    const c = s[i];
-    if (inString) {
-      if (c === '\\') i++;
-      else if (c === '"') inString = false;
-    } else if (c === '"') inString = true;
-    else if (c === '{') { if (depth++ === 0) start = i; }
-    else if (c === '}' && --depth === 0) return s.slice(start, i + 1);
-  }
-  return null;
-}
-// Citation marks inside answer texts ("… fakery. [web:31]"), like the app's _stripCitations.
-const stripCitations = (t) => t.replace(/\s*\[(web|source|cite)?:?\s*\d+(,\s*\d+)*\]/gi, '').replace(/\s{2,}/g, ' ').trim();
-const clean = (v) => (typeof v === 'string' ? stripCitations(v) : Array.isArray(v) ? v.map(clean)
-  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'url' || k === 'source' ? x : clean(x)])) : v);
-const repairJson = (s) => s.replace(/\s*\[(?:web:)?\d+(?:,\s*(?:web:)?\d+)*\]/g, '').replace(/,(\s*[}\]])/g, '$1');
-
-async function perplexity(preset, input) {
-  const r = await call('aiPerplexity', { body: JSON.stringify({ preset, input }) }, 65000);
-  if (r.status !== 200) throw new Error(`perplexity ${r.status}`);
-  const data = JSON.parse(r.body);
-  let text = '';
-  const cites = [];
-  for (const item of data.output || []) {
-    if (item.type === 'search_results') (item.results || []).forEach((x) => x.url && cites.push(x.url));
-    if (item.type === 'message') (item.content || []).forEach((c) => { if (c.type === 'output_text') text = c.text || ''; });
-  }
-  for (const cand of [firstJsonObject(text), firstJsonObject(repairJson(text))]) {
-    if (!cand) continue;
-    try {
-      const obj = clean(JSON.parse(cand));
-      if (!obj.source && cites.length) obj.source = cites[0];
-      return obj;
-    } catch { /* next */ }
-  }
-  throw new Error('unreadable answer');
-}
-
-function identify({ image, text }) {
-  const prompt = 'Identify the product someone is about to buy, from this '
-    + `${image ? 'photo (the product, its box, a shelf or price label, or a barcode)' : 'shared product link or text'}. `
-    + 'Give the brand and the specific model as precisely as you can read or infer it. '
-    + 'price: the price shown on a label or page, as a number, if visible. '
-    + 'store: the retailer, only if a label, receipt or link domain shows it (amazon.com → Amazon). '
-    + 'shop_page: true if this is a screenshot of an online shop or marketplace page (not a photo taken in a store). '
-    + 'listing_red_flags: only for a shop page: one short sentence naming warning signs visible on it that the reviews '
-    + 'or the deal may not be genuine (a near-perfect rating from thousands of reviews for an unknown brand, short generic '
-    + 'reviews all posted within days, a huge discount, countdown timers or "only 3 left"); null if none. '
-    + 'Use every clue: logos, bottle or packaging shape, colours, text fragments, labels, model numbers, the setting. '
-    + 'If you cannot read the exact model, still give your best specific guess, or else the product type with its visible '
-    + 'traits (e.g. "mens eau de parfum, 100 ml, dark blue bottle" or "cordless stick vacuum, grey"); never answer "unknown". '
-    + 'confidence: "exact" if brand and model are certain, "likely" for a confident guess, "type" if only the kind of product is clear. '
-    + 'Set is_product to false only if the picture shows nothing that could be bought (a landscape, a person, a blank wall).'
-    + (text ? `\n\n--- SHARED TEXT ---\n${text.slice(0, 4000)}` : '');
-  const body = {
-    contents: [{ parts: [{ text: prompt }, ...(image ? [{ inline_data: { mime_type: 'image/jpeg', data: image } }] : [])] }],
-    generationConfig: {
-      temperature: 0.1,
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: 'OBJECT',
-        properties: {
-          is_product: { type: 'BOOLEAN' },
-          name: { type: 'STRING' }, brand: { type: 'STRING', nullable: true }, model: { type: 'STRING', nullable: true },
-          category: { type: 'STRING', enum: ['electronics', 'home', 'clothing', 'health', 'entertainment', 'food', 'travel', 'other'] },
-          price: { type: 'NUMBER', nullable: true }, currency: { type: 'STRING', nullable: true },
-          store: { type: 'STRING', nullable: true }, shop_page: { type: 'BOOLEAN' },
-          confidence: { type: 'STRING', enum: ['exact', 'likely', 'type'] },
-          listing_red_flags: { type: 'STRING', nullable: true },
-          country: { type: 'STRING', nullable: true },
-        },
-        required: ['is_product', 'name', 'brand', 'category', 'price', 'store', 'country', 'confidence'],
-      },
-    },
-  };
-  return gemini(image ? ['gemini-3.8-flash', 'gemini-3.6-flash'] : ['gemini-3.5-flash-lite', 'gemini-3.8-flash'], body);
-}
-
-const offersPrompt = (product, cn, store, price, currency) => `Today is ${today()}. Find where the product "${product}" can be bought NEW right now in ${cn}, at reputable retailers (online shops and store chains), with the current price.
-${price != null ? `The shopper sees it at ${store || 'the store'} for ${price} ${currency || ''}.` : `The shopper is at ${store || 'the store'} and can't see the price: include ${store || 'the store'}'s own current price for it if ${store || 'the store'} sells it.`}
-
-Where to look: the main retailers that sell this kind of product in ${cn}: national chains, department stores, the brand's own online store, and the marketplaces that operate there (for example Amazon, Mercado Libre, Flipkart, Shopee, Lazada, Rakuten, Coupang, Takealot, Jumia, Noon, Allegro, bol.com, eMAG, Trendyol, wherever they exist in ${cn}). Price comparison sites popular in ${cn} (for example Google Shopping, idealo, PriceRunner, Kelkoo, Tweakers, Ceneo, Heureka, Árukereső, Skroutz, Prisjakt, Kakaku, PriceSpy, Buscapé, Zoom, Kimovil, PriceHipster) help to find them, but always give the retailer's own page.
-
-Rules:
-- Only shops that sell to customers in ${cn} (local site or delivery there).
-- store is the shop's own name only (e.g. "Joshin", "Amazon.co.jp"), never a description like "retailer listed on ...".
-- Only the exact same product and model (not used, refurbished, bundles or other sizes).
-- Only offers you found on a page today. The URL must be that product's own page at the retailer, never a search, category or listing page. Never estimate prices.
-- Prices in the local currency of ${cn}.
-- 3 to 6 offers when they exist, cheapest first, from different retailers. Include whether it's an online price or in-store.
-
-Also, only from price-history sites or the retailers' own pages (never guess; null when unknown):
-- usualPrice: what it has typically cost in ${cn} over the last 3 months.
-- lowestRecent: the lowest price in the last 3 months, and lowestRecentWhen (e.g. "Black Friday" or a month).
-- tip: one short sentence in English on timing, only if well supported (e.g. a sale event in the next weeks where this product usually drops, or a newer model coming soon), else null.
-
-Return ONLY valid JSON:
-{"offers": [{"store": "<retailer>", "price": <number>, "currency": "<ISO code>", "url": "<product page URL>", "channel": "online" | "store" | "both"}], "usualPrice": <number or null>, "lowestRecent": <number or null>, "lowestRecentWhen": "<text or null>", "tip": "<sentence or null>"}`;
-
-const trustPrompt = (product, cn, store, pageWarnings) => {
-  const noStore = !store;
-  return `Today is ${today()}. A shopper in ${cn} is about to buy "${product}"${noStore ? ' and has not chosen a shop yet' : ` at ${store}`}. Check whether it can be trusted.
-
-1. Reviews: the average star rating (out of 5) and total number of reviews for this exact product, across the big retailers and review sites in ${cn} (and the US/UK if there are few local reviews). Name the sources.
-2. Fake reviews: look for signs the reviews are manipulated: many 5-star reviews from unverified buyers, bursts of reviews in a short time, reviews for free or discounted products, reviews merged from a different product or older version, a much higher retailer rating than independent tests give, or press/consumer-organisation reports about fake reviews for this brand.${pageWarnings ? ` The shop page the shopper is looking at shows these warning signs: "${pageWarnings}". These count as concrete signs; if you find little or nothing about this product from independent sources and the page shows several of them, the risk is "high".` : ''} Rate the risk "low", "medium" or "high", or "unknown" if there's too little to judge. Be fair: most products from known brands have genuine reviews. Use "medium" only for concrete signs about THIS product (not a single unproven claim, and not reviews openly collected through a brand's review program), and "high" only when several signs or a credible report point to manipulation.
-3. ${noStore ? 'No shop chosen yet: set returns to "unknown" and returnsNote to null.' : `Returns at ${store} in practice:`} from consumer reviews (Trustpilot, Reddit, consumer organisations), ${noStore ? '' : `does ${store} accept returns of this kind of product without trouble? Every large store has some complaints; judge against similar stores. "easy" (generally smooth, the usual case for big established retailers), "mixed" (complaints about returns are clearly more common than at similar stores), "hard" (many reports of refused returns, fees or long delays), or "unknown". If ${store} is a marketplace where third-party sellers handle returns, say so.`}
-4. In one short sentence each, in English: what buyers like most and complain about most.
-
-Rules: only what you found in sources; never guess numbers (use null). Keep every sentence short and plain.
-
-Return ONLY valid JSON:
-{"rating": <number or null>, "reviewCount": <integer or null>, "sources": "<short list of names only, e.g. Amazon, Best Buy, RTINGS, or null>", "fakeReviewRisk": "low" | "medium" | "high" | "unknown", "fakeReviewSignals": "<one sentence in English, or null>", "returns": "easy" | "mixed" | "hard" | "unknown", "returnsNote": "<one sentence in English, or null>", "praise": "<sentence or null>", "complaints": "<sentence or null>"}`;
-};
-
-// ------------------------------------------------------------------ rendering
-const spin = '<p class="cp-wait"><span class="cp-spin"></span>Checking…</p>';
-const sec = (name) => $(`[data-sec="${name}"] .cp-body`);
-const fail = (name, text = 'Couldn\'t check this right now.') => { sec(name).innerHTML = `<p class="muted">${esc(text)}</p>`; };
-const src = (url) => (url && /^https?:/.test(url) ? `<a class="cp-src" href="${esc(url)}" target="_blank" rel="noopener">Source: ${esc(host(url))}</a>` : '');
-
-function renderProduct(p, store, cc) {
-  $('[data-product]').innerHTML = `<span class="eyebrow">${p.confidence === 'exact' ? 'Product' : 'Best match'}</span>
-    <h2 class="cp-h">${esc(p.name)}</h2>
-    <p class="muted">${[p.brand, store && `at ${store}`, p.price != null && money(p.price, p.currency), localName(cc)].filter(Boolean).map(esc).join(' · ')}</p>
-    ${p.listing_red_flags ? `<p class="cp-flag">⚠️ ${esc(p.listing_red_flags)}</p>` : ''}`;
-}
-
-function renderOffers(d, p, store) {
-  const offers = (d.offers || []).filter((o) => o && o.url && /^https?:/.test(o.url) && typeof o.price === 'number').slice(0, 6);
-  if (!offers.length) return fail('offers', 'No other offers found right now.');
-  // The shop the shopper is at ("bol.com", "Bol", "bol.com NL"...) is shown as "your shop", never as a better offer.
-  const key = (x) => String(x || '').toLowerCase().replace(/^www\./, '').replace(/\.(com|co\.[a-z]+|[a-z]{2})\b.*$/, '').replace(/[^a-z0-9]/g, '');
-  const mine = store ? offers.find((o) => { const a = key(o.store), b = key(store); return a.length > 2 && b.length > 2 && (a === b || a.startsWith(b) || b.startsWith(a)); }) : null;
-  const cur = p.price != null ? p.price : mine ? mine.price : null;
-  const cheaper = offers.filter((o) => o !== mine && cur != null && o.price < cur * 0.98);
-  const head = cur == null ? ''
-    : cheaper.length ? `<p class="cp-pill warn">Cheaper elsewhere: save up to ${esc(money(cur - Math.min(...cheaper.map((o) => o.price)), offers[0].currency))}</p>`
-    : `<p class="cp-pill ok">${esc(store || 'Your shop')} has a good price: we found nothing cheaper.</p>`;
-  sec('offers').innerHTML = `${head}<ul class="cp-offers">${offers.map((o, i) => `<li${o === mine ? ' class="mine"' : ''}><a href="${esc(o.url)}" data-out="${i}" target="_blank" rel="noopener sponsored">
-      <span>${esc(o.store)}<small>${o === mine ? 'your shop · ' : ''}${o.channel === 'store' ? 'in store' : o.channel === 'both' ? 'online & in store' : 'online'}</small></span>
-      ${o !== mine && cur != null && o.price < cur * 0.98 ? `<em>save ${esc(money(cur - o.price, o.currency))}</em>` : ''}
-      <strong>${esc(money(o.price, o.currency))}</strong></a></li>`).join('')}</ul>
-    ${d.lowestRecent ? `<p class="muted small">Lowest recently: ${esc(money(d.lowestRecent, offers[0].currency))}${d.lowestRecentWhen ? ` (${esc(d.lowestRecentWhen)})` : ''}</p>` : ''}
-    ${d.tip ? `<p class="cp-tip">💡 ${esc(d.tip)}</p>` : ''}`;
-  $$('[data-out]', sec('offers')).forEach((a) => a.addEventListener('click', (ev) => {
-    ev.preventDefault();
-    const url = offers[Number(a.dataset.out)].url;
-    const w = window.open('', '_blank');
-    call('outLink', { url, kind: 'offer' }, 4000).then((r) => r.url).catch(() => url).then((u) => {
-      if (w) w.location.href = u; else location.href = u;
-    });
-  }));
-}
-
-function renderTrust(t) {
-  const risk = { low: ['ok', 'Reviews look genuine'], medium: ['warn', 'Some signs of fake reviews'], high: ['bad', 'Reviews look fake'] }[t.fakeReviewRisk];
-  const ret = { easy: 'Returns are usually easy here', mixed: 'Returns here get more complaints than usual', hard: 'Returns here are often difficult' }[t.returns];
-  if (t.rating == null && !risk && !t.praise) return fail('trust', 'Too few reviews found to judge.');
-  sec('trust').innerHTML = `${t.rating != null ? `<p class="cp-big">${Number(t.rating).toFixed(1)} ★ <small>${t.reviewCount ? `${Number(t.reviewCount).toLocaleString()} reviews` : ''}${t.sources ? ` · ${esc(t.sources)}` : ''}</small></p>` : ''}
-    ${risk ? `<p class="cp-pill ${risk[0]}">${risk[1]}</p>${t.fakeReviewSignals ? `<p class="small">${esc(t.fakeReviewSignals)}</p>` : ''}` : ''}
-    ${t.praise ? `<p class="small">👍 ${esc(t.praise)}</p>` : ''}${t.complaints ? `<p class="small">👎 ${esc(t.complaints)}</p>` : ''}
-    ${ret ? `<p class="small"><strong>${ret}.</strong> ${esc(t.returnsNote || '')}</p>` : ''}`;
-}
-
-function renderPolicy(pol, store) {
-  if (!pol || (pol.returnDays == null && !pol.policy)) return fail('policy', `No return policy found for ${store}.`);
-  const ext = pol.extension?.returnBy && new Date(pol.extension.returnBy) > new Date() ? pol.extension.returnBy : null;
-  sec('policy').innerHTML = `${pol.returnDays != null ? `<p class="cp-big">${pol.returnDays} days <small>at ${esc(store)}</small></p>` : ''}
-    ${ext ? `<p class="cp-pill ok">Holiday extension: return by ${esc(new Date(ext).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }))}</p>` : ''}
-    ${pol.policy ? `<p class="small">${esc(pol.policy)}</p>` : ''}${pol.conditions ? `<p class="small muted">${esc(pol.conditions)}</p>` : ''}${src(pol.source)}`;
-}
-
-function renderWarranty(w) {
-  if (!w || (w.warrantyMonths == null && !w.explanation)) return fail('warranty', 'No warranty details found.');
-  const ex = String(w.explanation || '');
-  sec('warranty').innerHTML = `${w.warrantyMonths != null ? `<p class="cp-big">${w.warrantyMonths} months <small>from the manufacturer</small></p>` : ''}
-    ${ex ? `<p class="small">${esc(ex.length > 320 ? `${ex.slice(0, 317)}…` : ex)}</p>` : ''}${src(w.source || w.website)}
-    <p class="small muted">Many credit cards add extra warranty: the Android app shows which of yours do.</p>`;
-}
-
-// ------------------------------------------------------------------ the check
-let busy = false;
-$('[data-form="check"]').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  if (busy) return;
-  const f = new FormData(ev.target);
-  const text = String(f.get('text') || '').trim();
-  const cc = String(f.get('country'));
-  const cn = countryName(cc);
-  if (!photo && !text) return say('Take a photo, or type a product link or name.', true);
-  if (left === 0) return say('You\'ve used this month\'s free checks. Premium gives 15 a month, Premium+ unlimited: see Pricing.', true);
-  busy = true;
-  $('.cp-go').disabled = true;
-  say('Looking at it…');
-  try {
-    const p = await identify({ image: photo, text: text || null });
-    if (!p.is_product) { say('That doesn\'t look like something you can buy. Try a clearer photo or the product name.', true); return; }
-    try {
-      const s = await call('webCopilot', { action: 'start' }, 15000);
-      left = s.left;
-      field('left', s.left == null ? 'Unlimited checks' : `${s.left} of ${s.allowance} checks left this month`);
-    } catch (e) {
-      if (e.code === 'functions/resource-exhausted') { left = 0; say('You\'ve used this month\'s free checks. Premium gives 15 a month, Premium+ unlimited: see Pricing.', true); return; }
-      throw e;
-    }
-    say('');
-    const store = String(f.get('store') || '').trim() || p.store || '';
-    const name = p.model && !p.name.toLowerCase().includes(String(p.model).toLowerCase()) ? `${p.name} ${p.model}` : p.name;
-    renderProduct(p, store, cc);
-    $('[data-results]').hidden = false;
-    ['offers', 'trust', 'policy', 'warranty'].forEach((s) => { sec(s).innerHTML = spin; });
-    $('[data-product]').scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-    const jobs = [
-      perplexity('fast', offersPrompt(name, cn, store, p.price, p.currency))
-        .then((d) => ((d.offers || []).length ? d : perplexity('low', offersPrompt(name, cn, store, p.price, p.currency))))
-        .then((d) => renderOffers(d, p, store)).catch(() => fail('offers')),
-      perplexity('low', trustPrompt(name, cn, store, p.listing_red_flags)).then(renderTrust).catch(() => fail('trust')),
-      store
-        ? call('storePolicy', { store, country: cc, countryName: cn, category: p.category }, 50000).then((r) => renderPolicy(r.policy, store)).catch(() => fail('policy'))
-        : Promise.resolve(fail('policy', 'Fill in where you\'re buying it to see that store\'s return policy.')),
-      p.brand
-        ? call('productWarranty', { brand: p.brand, product: name, country: cc, countryName: cn }, 55000).then((r) => renderWarranty(r.warranty)).catch(() => fail('warranty'))
-        : Promise.resolve(fail('warranty', 'The brand isn\'t clear enough to look up the warranty.')),
-    ];
-    await Promise.allSettled(jobs);
-  } catch (e) {
-    say(e.code === 'functions/resource-exhausted' ? 'Too many checks today. Please try again tomorrow.' : 'Copilot couldn\'t check that right now. Please try again.', true);
-  } finally {
-    busy = false;
-    $('.cp-go').disabled = false;
-  }
 });

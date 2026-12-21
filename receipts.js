@@ -658,7 +658,7 @@ export function initReceipts(ctx) {
     if (extra) {
       ev.preventDefault();
       const r = ctx.receipts().find((x) => x.id === openId);
-      if (r) ctx.onExtra?.(extra, r);
+      if (r) ctx.onExtra?.(extra, r, ev.target.closest('[data-h]'));
       return;
     }
     const act = ev.target.closest('[data-d]')?.dataset.d;
