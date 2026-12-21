@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your account – ReturnGuards</title>
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261223b">
+</head>
+<body>
+  <nav class="nav">
+    <div class="container">
+      <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34">ReturnGuards</a>
+    </div>
+  </nav>
+  <main id="main">
+  <section class="account">
+    <div class="container account-wrap">
+      <div class="center">
+        <span class="eyebrow">Your account</span>
+        <h1 class="account-title" data-title>One moment…</h1>
+      </div>
+      <div class="account-card">
+        <p class="muted" data-intro>Checking your link…</p>
+
+        <!-- Choose a new password -->
+        <form class="account-form" data-form="password" novalidate hidden>
+          <label>New password
+            <span class="pw-wrap"><input name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="pw-rules"><button class="linkish pw-show" type="button" data-show>Show</button></span>
+          </label>
+          <ul class="pw-rules" id="pw-rules" aria-live="polite">
+            <li data-rule="length">At least 8 characters</li>
+            <li data-rule="mix">Letters and at least one number or symbol</li>
+            <li data-rule="common">Not a common password or your email</li>
+          </ul>
+          <label>Type it again<input name="confirm" type="password" autocomplete="new-password" required></label>
+          <button class="btn btn-primary" type="submit">Save new password</button>
+        </form>
+
+        <div data-done hidden>
+          <a class="btn btn-primary" href="account.html" data-next>Sign in</a>
+          <p class="fineprint">Using the app? Open it and sign in with your email and the new password.</p>
+        </div>
+        <p class="account-msg" data-msg role="status"></p>
+      </div>
+    </div>
+  </section>
+  </main>
+  <script src="account-config.js?v=20261219d"></script>
+  <script type="module" src="reset.js?v=20261223a"></script>
+</body>
+</html>

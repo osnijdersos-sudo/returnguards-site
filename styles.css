@@ -1208,3 +1208,25 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
   body.print-insights .ins-printed { display: block; color: #475569; font-size: .85rem; }
   body.print-insights .dash-card { box-shadow: none; break-inside: avoid; }
 }
+
+/* ---------- reset.html: choose a new password ---------- */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { width: 100%; padding-right: 64px; }
+.pw-show { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: .85rem; }
+.pw-rules { list-style: none; margin: -4px 0 0; padding: 0; display: grid; gap: 4px; font-size: .86rem; color: var(--muted); }
+.pw-rules li::before { content: '○'; display: inline-block; width: 1.3em; }
+.pw-rules li.ok { color: var(--green-dark); }
+.pw-rules li.ok::before { content: '✓'; }
+[data-done] { margin-top: 18px; }
+
+/* ---------- Top bar: never wider than the window (no sideways scrollbar at 1180–1280 px) ---------- */
+@media (min-width: 961px) and (max-width: 1280px) {
+  .nav .container { max-width: none; gap: 18px; }
+  .nav-links { gap: 14px; padding-left: 8px; }
+  .nav-links a { font-size: .9rem; }
+  .nav-links a.nav-film { padding: 5px 10px 5px 6px; }
+}
+@media (min-width: 961px) and (max-width: 1100px) {
+  .nav-links { gap: 12px; }
+  .nav .btn-sm { padding-left: 14px; padding-right: 14px; }
+}

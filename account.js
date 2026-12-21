@@ -127,10 +127,16 @@ $('[data-form="email"]').addEventListener('submit', async (ev) => {
     say(explain(e), true);
   }
 });
+let resetSentAt = 0;
 $('[data-action="reset"]').addEventListener('click', () => {
   const email = String($('[name="email"]').value).trim();
   if (!email) return say('Type your email above first.', true);
-  sendPasswordResetEmail(auth, email).then(() => say('We sent you an email to reset your password.')).catch((e) => say(explain(e), true));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return say('That email address doesn\'t look right.', true);
+  // One link a minute: more taps would only send more emails (and hit Firebase's limit).
+  if (Date.now() - resetSentAt < 60000) return say('We just sent a link. Wait a minute before asking for another one.', true);
+  // The same answer whether or not there's an account, so nobody can test which emails have one.
+  const sent = () => { resetSentAt = Date.now(); say(`If there's an account for ${email}, a link to choose a new password is on its way. Check your spam folder too.`); };
+  sendPasswordResetEmail(auth, email).then(sent).catch((e) => (e?.code === 'auth/user-not-found' ? sent() : say(explain(e), true)));
 });
 $$('[data-action="signout"]').forEach((b) => b.addEventListener('click', () => signOut(auth)));
 
@@ -245,7 +251,15 @@ const returnOpen = (r) => !isDone(r) && daysLeft(r.returnDeadline) !== null && d
 const underWarranty = (r) => !isDone(r) && warrantyEnd(r) && new Date(warrantyEnd(r)) > new Date();
 const itemText = (r) => (Array.isArray(r.items) ? r.items : []).filter(Boolean).join(', ');
 
+// Back on this tab (after using the app on the phone, say): purchases are fetched again, at most once a minute.
+let lastLoad = 0;
+document.addEventListener('visibilitychange', () => {
+  const u = auth.currentUser;
+  if (document.visibilityState === 'visible' && u && !u.isAnonymous && Date.now() - lastLoad > 60000) loadPurchases(u.uid);
+});
+
 async function loadPurchases(uid) {
+  lastLoad = Date.now();
   try {
     const [rs, ss] = await Promise.all([
       getDocs(collection(db, 'users', uid, 'receipts')),
