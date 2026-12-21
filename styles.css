@@ -961,3 +961,4 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
 /* Example product link under the Copilot cards (affiliate, disclosed) */
 .example-link{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin:18px auto 0;text-align:center;color:#475569;font-size:15px}
 .example-link small{flex-basis:100%;font-size:12.5px;color:#94a3b8}
+.example-link strong{white-space:nowrap}
