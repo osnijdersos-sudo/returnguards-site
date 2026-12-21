@@ -392,6 +392,7 @@ export function initReceipts(ctx) {
       && (noon(scan.delivery_date) - noon(pd)) / DAY <= 60 ? scan.delivery_date : '';
     f.deliveryDate.value = dd;
     f.online.checked = scan?.is_online_order === true;
+    showDelivery();
     const wm = Number.isInteger(scan?.warranty_months) && scan.warranty_months > 0 ? scan.warranty_months : null;
     f.warranty.value = wm ? dayValue(addMonths(noon(pd), wm).toISOString()) : '';
     deadlineEdited = false;
@@ -427,6 +428,13 @@ export function initReceipts(ctx) {
     field('policyNote', `${p.days === 0 ? 'Usually not returnable. ' : ''}${p.summary}${src ? ` (${src})` : ''}`);
   }
   ['purchaseDate', 'deliveryDate'].forEach((n) => form.elements[n].addEventListener('change', recomputeDeadline));
+  // "Delivered on" only matters for online orders (their return window starts at delivery).
+  function showDelivery() {
+    const on = form.elements.online.checked;
+    form.elements.deliveryDate.closest('label').hidden = !on;
+    if (!on) form.elements.deliveryDate.value = '';
+  }
+  form.elements.online.addEventListener('change', () => { showDelivery(); recomputeDeadline(); });
   form.elements.returnDeadline.addEventListener('input', () => { deadlineEdited = true; });
   // Another store, country or online/in-store: look the policy up again (cached on the server, so usually instant).
   let relook = 0;
@@ -457,7 +465,8 @@ export function initReceipts(ctx) {
   /** "Headphones 249.99" -> ["Headphones", 249.99]; lines without a price keep it null. */
   function parseItems(text) {
     return text.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 60).map((l) => {
-      const m = l.match(/^(.*?)[\s:]+(?:[€$£]\s?)?(\d{1,7}(?:[.,]\d{1,2})?)$/);
+      // A price needs its cents ("249.99"), so a model number at the end ("AirPods Pro 3") isn't taken for one.
+      const m = l.match(/^(.*?)[\s:]+(?:[€$£]\s?)?(\d{1,7}[.,]\d{2})$/);
       return m && m[1].trim() ? [m[1].trim(), Number(m[2].replace(',', '.'))] : [l, null];
     });
   }
@@ -539,6 +548,7 @@ export function initReceipts(ctx) {
       current = null;
       if (!nextInQueue()) {
         if (handoff) {
+          field('addTitle', 'Add a receipt');
           step('qr');
           field('qrStatus', 'Saved ✓ Send another photo from your phone, or close this window.');
         } else closeAdd();

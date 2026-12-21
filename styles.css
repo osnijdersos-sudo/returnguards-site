@@ -1071,3 +1071,8 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
 .snap-sent li span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .snap-sent li.ok small { color: var(--green-dark); font-weight: 700; }
 .snap-thumb { width: 44px; height: 44px; border-radius: 8px; background: #e2e8f0 center/cover; display: grid; place-items: center; font-size: .7rem; font-weight: 700; color: var(--slate); }
+.dash-edit label[hidden] { display: none; }
+@media (max-width: 700px) {
+  .detail-img img { max-height: 300px; width: auto; max-width: 100%; margin: auto; }
+  .detail-img { text-align: center; }
+}
