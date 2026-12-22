@@ -3,11 +3,14 @@
 // Replaces Firebase's generic page, so the new password follows our rules (8+ characters, typed
 // twice, not a common one) for the app and the website alike.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { startAppCheck } from './appcheck.js?v=20261222a';
 import {
   getAuth, verifyPasswordResetCode, confirmPasswordReset, applyActionCode, checkActionCode, sendPasswordResetEmail,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
-const auth = getAuth(initializeApp(window.RG_CONFIG.firebase));
+const fbApp = initializeApp(window.RG_CONFIG.firebase);
+startAppCheck(fbApp);
+const auth = getAuth(fbApp);
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
 const mode = q.get('mode');

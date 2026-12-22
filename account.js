@@ -3,6 +3,7 @@
 // checkout and portal), insights, invite code (and a friend's code), email-in address with the emails waiting
 // to be saved, and settings (name, country, the app, export, delete account).
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { startAppCheck } from './appcheck.js?v=20261222a';
 import {
   getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword,
   sendPasswordResetEmail, signOut, updateProfile, reauthenticateWithPopup, reauthenticateWithCredential,
@@ -18,6 +19,7 @@ import { CODES, localName, guessCountry } from './copilot-core.js?v=20261223a';
 
 const cfg = window.RG_CONFIG;
 const app = initializeApp(cfg.firebase);
+startAppCheck(app);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const functions = getFunctions(app, 'us-central1');

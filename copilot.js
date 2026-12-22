@@ -2,6 +2,7 @@
 // as the app's Copilot through the same Cloud Functions. Needs a real account; the monthly allowance is counted by
 // the webCopilot function. Signed-in users get history and price watches in account.html#copilot.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { startAppCheck } from './appcheck.js?v=20261222a';
 import {
   getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut,
@@ -11,6 +12,7 @@ import { createCopilot } from './copilot-core.js?v=20261223a';
 
 const cfg = window.RG_CONFIG;
 const app = initializeApp(cfg.firebase);
+startAppCheck(app);
 const auth = getAuth(app);
 const functions = getFunctions(app, 'us-central1');
 
