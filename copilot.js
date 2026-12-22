@@ -3,10 +3,8 @@
 // the webCopilot function. Signed-in users get history and price watches in account.html#copilot.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { startAppCheck } from './appcheck.js?v=20261222a';
-import {
-  getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut,
-} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { mountAuth } from './auth-ui.js?v=20261222a';
+import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFunctions } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
 import { createCopilot } from './copilot-core.js?v=20261223a';
 
@@ -47,59 +45,15 @@ async function saveHistory(r) {
   } catch { /* history is a bonus */ }
 }
 
-// ------------------------------------------------------------------ account
-let creating = true;
-const setMode = (create) => {
-  creating = create;
-  $('[data-submit]').textContent = create ? 'Create free account' : 'Sign in';
-  $('[data-action="mode"]').textContent = create ? 'Already have an account? Sign in' : 'New here? Create a free account';
-  $('[data-action="reset"]').hidden = create;
-  $('[name="password"]').autocomplete = create ? 'new-password' : 'current-password';
-};
-const explain = (e) => ({
-  'auth/email-already-in-use': 'There is already an account with this email. Sign in instead.',
-  'auth/invalid-credential': 'Email or password is not right.',
-  'auth/wrong-password': 'Email or password is not right.',
-  'auth/user-not-found': 'No account with this email yet. Create one.',
-  'auth/weak-password': 'Use a password of at least 8 characters.',
-  'auth/invalid-email': 'That email address doesn\'t look right.',
-  'auth/popup-closed-by-user': '',
-  'auth/too-many-requests': 'Too many tries. Wait a minute and try again.',
-}[e?.code] ?? 'Something went wrong. Please try again.');
-
-$('[data-action="google"]').addEventListener('click', () => signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => say(explain(e), true)));
-$('[data-action="mode"]').addEventListener('click', () => setMode(!creating));
-$('[data-form="email"]').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const f = new FormData(ev.target);
-  const email = String(f.get('email')).trim();
-  const password = String(f.get('password'));
-  if (creating && password.length < 8) return say('Use a password of at least 8 characters.', true);
-  try {
-    if (creating) {
-      const { user } = await createUserWithEmailAndPassword(auth, email, password);
-      await sendEmailVerification(user, { url: location.href });
-    } else {
-      await signInWithEmailAndPassword(auth, email, password);
-    }
-  } catch (e) {
-    say(explain(e), true);
-  }
+// ------------------------------------------------------------------ account (auth-ui.js)
+const authUi = mountAuth({
+  auth, functions, root: $('[data-auth-root]'),
+  start: 'signup',
+  requireVerified: true, // web Copilot needs a confirmed email
+  intro: { signup: '3 free checks every month. Already use the ReturnGuards app? Sign in with the same account.' },
+  onVerified: (user) => enter(user),
 });
-$('[data-action="reset"]').addEventListener('click', () => {
-  const email = String($('[name="email"]').value).trim();
-  if (!email) return say('Type your email above first.', true);
-  sendPasswordResetEmail(auth, email).then(() => say('We sent you an email to reset your password.')).catch((e) => say(explain(e), true));
-});
-$('[data-action="resend"]').addEventListener('click', () =>
-  sendEmailVerification(auth.currentUser, { url: location.href }).then(() => say('Sent. Check your inbox (and spam).')).catch((e) => say(explain(e), true)));
-$('[data-action="verified"]').addEventListener('click', async () => {
-  await auth.currentUser.reload();
-  if (!auth.currentUser.emailVerified) return say('Not confirmed yet. Click the link in the email first.', true);
-  await auth.currentUser.getIdToken(true);
-  enter(auth.currentUser);
-});
-$$('[data-action="signout"]').forEach((b) => b.addEventListener('click', () => signOut(auth)));
+document.querySelectorAll('[data-action="signout"]').forEach((b) => b.addEventListener('click', () => signOut(auth)));
 
 function enter(user) {
   field('email', user.email);
@@ -110,13 +64,10 @@ function enter(user) {
 
 onAuthStateChanged(auth, (user) => {
   say('');
-  if (!user) return show('out');
-  if (user.isAnonymous) {
+  if (user?.isAnonymous) {
     signOut(auth);
-    return show('out');
+    return;
   }
-  field('email', user.email);
-  const password = user.providerData.length === 1 && user.providerData[0].providerId === 'password';
-  if (password && !user.emailVerified) return show('verify');
+  if (authUi.check(user)) return show('out');
   enter(user);
 });

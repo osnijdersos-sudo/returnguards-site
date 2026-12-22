@@ -1310,3 +1310,24 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
   .wm-stats b { font-size: 17px; }
   .webapp .hero-actions .btn { width: 100%; }
 }
+
+/* ---------- Sign in / create account / forgot / confirm email (auth-ui.js) ---------- */
+.auth-head { margin-bottom: 20px; }
+.auth-head h2 { font-size: 1.45rem; letter-spacing: -0.02em; margin: 0 0 6px; }
+.auth-head p { margin: 0; line-height: 1.5; }
+.auth-head strong { color: var(--ink); overflow-wrap: anywhere; }
+.auth-label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.auth-label-row .linkish { font-weight: 500; font-size: .86rem; }
+.account-form .btn-primary { margin-top: 4px; }
+.auth-switch { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; color: var(--slate); font-size: .92rem; }
+.auth-switch .linkish { font-weight: 700; font-size: inherit; }
+.auth-icon { width: 56px; height: 56px; display: grid; place-items: center; margin-bottom: 16px; border-radius: 16px; background: var(--green-tint); color: var(--green-dark); }
+.auth-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.auth-actions .btn { flex: 1 1 auto; padding: 12px 18px; }
+.auth-actions .btn:disabled { opacity: .6; cursor: default; transform: none; }
+.auth-wait { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 12px 14px; border-radius: 12px; background: var(--panel); color: var(--slate); font-size: .92rem; }
+.auth-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--green); animation: authPulse 1.4s ease-in-out infinite; }
+@keyframes authPulse { 0%, 100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .auth-dot { animation: none; } }
+.auth-card .fineprint { margin-top: 16px; font-size: .82rem; }
+.auth-guest { margin-top: 18px; }

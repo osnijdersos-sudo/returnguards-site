@@ -4,10 +4,10 @@
 // to be saved, and settings (name, country, the app, export, delete account).
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { startAppCheck } from './appcheck.js?v=20261222a';
+import { mountAuth, sendResetLink } from './auth-ui.js?v=20261222a';
 import {
-  getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword,
-  sendPasswordResetEmail, signOut, updateProfile, reauthenticateWithPopup, reauthenticateWithCredential,
-  EmailAuthProvider, signInWithCustomToken, createUserWithEmailAndPassword, sendEmailVerification,
+  getAuth, onAuthStateChanged, GoogleAuthProvider, signOut, updateProfile, reauthenticateWithPopup,
+  reauthenticateWithCredential, EmailAuthProvider, signInWithCustomToken,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, collection, getDocs, getDoc, setDoc, updateDoc, onSnapshot, query, where } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
@@ -100,45 +100,13 @@ if (pendingLogin) {
   $$('[data-when="invited"]').forEach((el) => (el.hidden = !localStorage.getItem('rgInvite')));
 }
 
-// ------------------------------------------------------------------ sign in
-$('[data-action="google"]').addEventListener('click', () => signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => say(explain(e), true)));
-let creating = false;
-$('[data-action="mode"]').addEventListener('click', () => {
-  creating = !creating;
-  $('[data-submit]').textContent = creating ? 'Create free account' : 'Sign in';
-  $('[data-action="mode"]').textContent = creating ? 'Already have an account? Sign in' : 'New here? Create a free account';
-  $('[data-action="reset"]').hidden = creating;
-  $('[data-form="email"] [name="password"]').autocomplete = creating ? 'new-password' : 'current-password';
-  say('');
-});
-$('[data-form="email"]').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const f = new FormData(ev.target);
-  const email = String(f.get('email')).trim();
-  const password = String(f.get('password'));
-  try {
-    if (creating) {
-      if (password.length < 8) return say('Use a password of at least 8 characters.', true);
-      const { user } = await createUserWithEmailAndPassword(auth, email, password);
-      sendEmailVerification(user, { url: 'https://returnguards.com/account.html' }).catch(() => {});
-      say('Welcome! We sent you an email to confirm your address.');
-    } else {
-      await signInWithEmailAndPassword(auth, email, password);
-    }
-  } catch (e) {
-    say(explain(e), true);
-  }
-});
-let resetSentAt = 0;
-$('[data-action="reset"]').addEventListener('click', () => {
-  const email = String($('[name="email"]').value).trim();
-  if (!email) return say('Type your email above first.', true);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return say('That email address doesn\'t look right.', true);
-  // One link a minute: more taps would only send more emails (and hit Firebase's limit).
-  if (Date.now() - resetSentAt < 60000) return say('We just sent a link. Wait a minute before asking for another one.', true);
-  // The same answer whether or not there's an account, so nobody can test which emails have one.
-  const sent = () => { resetSentAt = Date.now(); say(`If there's an account for ${email}, a link to choose a new password is on its way. Check your spam folder too.`); };
-  sendPasswordResetEmail(auth, email).then(sent).catch((e) => (e?.code === 'auth/user-not-found' ? sent() : say(explain(e), true)));
+// ------------------------------------------------------------------ sign in (auth-ui.js)
+const authUi = mountAuth({
+  auth, functions, root: $('[data-auth-root]'),
+  start: localStorage.getItem('rgInvite') ? 'signup' : 'signin',
+  continueUrl: 'https://returnguards.com/account.html',
+  canSkipVerify: true, // the dashboard works before the email is confirmed; Copilot and email receipts ask for it
+  onVerified: (user) => onUser(user),
 });
 $$('[data-action="signout"]').forEach((b) => b.addEventListener('click', () => signOut(auth)));
 
@@ -197,7 +165,7 @@ let bonus = 0;
 let referredBy = null;
 let inbox = [];
 
-onAuthStateChanged(auth, (user) => {
+function onUser(user) {
   unsubs.forEach((u) => u());
   unsubs = [];
   entitlement = null;
@@ -208,12 +176,13 @@ onAuthStateChanged(auth, (user) => {
   referredBy = null;
   loaded.clear();
   say('');
-  if (!user) return pendingLogin ? show('loading') : show('out');
+  if (!user) { authUi.check(null); return pendingLogin ? show('loading') : show('out'); }
   pendingLogin = null;
   if (user.isAnonymous) {
     signOut(auth);
     return show('out');
   }
+  if (authUi.check(user)) return show('out');
   renderProfile(user);
   show('in');
   renderPlan();
@@ -237,7 +206,8 @@ onAuthStateChanged(auth, (user) => {
   loadPurchases(user.uid);
   loadPrefs(user.uid);
   redeemPending(user);
-});
+}
+onAuthStateChanged(auth, onUser);
 
 // ------------------------------------------------------------------ profile
 function renderProfile(user) {
@@ -266,8 +236,9 @@ $('[data-form="profile"]').addEventListener('submit', async (ev) => {
     say(explain(e), true);
   }
 });
-$('[data-action="password"]').addEventListener('click', () => sendPasswordResetEmail(auth, auth.currentUser.email)
-  .then(() => say(`We sent a reset link to ${auth.currentUser.email}.`)).catch((e) => say(explain(e), true)));
+$('[data-action="password"]').addEventListener('click', () => sendResetLink(auth, functions, auth.currentUser.email)
+  .then(() => say(`We sent a link to choose a new password to ${auth.currentUser.email}.`))
+  .catch((e) => say(e?.code === 'functions/resource-exhausted' ? 'We just sent one. Wait a minute before asking again.' : explain(e), true)));
 
 // ------------------------------------------------------------------ purchases + overview
 const isDone = (r) => ['returned', 'resolved'].includes(r.status);

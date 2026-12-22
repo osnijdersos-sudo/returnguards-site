@@ -4,6 +4,7 @@
 // twice, not a common one) for the app and the website alike.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { startAppCheck } from './appcheck.js?v=20261222a';
+import { showRules } from './pwrules.js?v=20261222a';
 import {
   getAuth, verifyPasswordResetCode, confirmPasswordReset, applyActionCode, checkActionCode, sendPasswordResetEmail,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
@@ -44,24 +45,9 @@ const expired = {
   'auth/user-not-found': 'There\'s no account for this link anymore.',
 };
 
-// ------------------------------------------------------------------ password rules
-const COMMON = new Set(['password', 'password1', 'password123', '12345678', '123456789', '1234567890', 'qwertyuiop', 'qwerty123',
-  '11111111', '00000000', 'iloveyou', 'abcd1234', 'abc12345', 'letmein1', 'welcome1', 'returnguards', 'returnguard', 'passw0rd']);
+// ------------------------------------------------------------------ password rules (pwrules.js)
 let email = '';
-function rules(pw) {
-  const local = email.split('@')[0].toLowerCase();
-  return {
-    length: pw.length >= 8,
-    mix: /[a-z]/i.test(pw) && /[^a-z]/i.test(pw),
-    common: pw.length > 0 && !COMMON.has(pw.toLowerCase()) && !/^(.)\1+$/.test(pw)
-      && !(local.length >= 4 && pw.toLowerCase().includes(local)) && pw.toLowerCase() !== email.toLowerCase(),
-  };
-}
-function showRules() {
-  const r = rules($('[name="password"]').value);
-  document.querySelectorAll('[data-rule]').forEach((li) => li.classList.toggle('ok', r[li.dataset.rule]));
-  return Object.values(r).every(Boolean);
-}
+const checkRules = () => showRules(document, $('[name="password"]').value, email);
 
 async function resetPassword() {
   title('Choose a new password');
@@ -69,13 +55,13 @@ async function resetPassword() {
     email = await verifyPasswordResetCode(auth, code);
   } catch (e) {
     title('Link not valid');
-    intro(`${expired[e?.code] || 'This link can\'t be used.'} Ask for a new one: on the sign-in page, choose "Forgot your password?".`);
+    intro(`${expired[e?.code] || 'This link can\'t be used.'} Ask for a new one: on the sign-in page, choose "Forgot password?".`);
     return done('Go to sign in', 'account.html');
   }
   intro(`For ${email}`);
   const form = $('[data-form="password"]');
   form.hidden = false;
-  form.elements.password.addEventListener('input', showRules);
+  form.elements.password.addEventListener('input', checkRules);
   $('[data-show]').addEventListener('click', (ev) => {
     const show = form.elements.password.type === 'password';
     form.elements.password.type = form.elements.confirm.type = show ? 'text' : 'password';
@@ -85,7 +71,7 @@ async function resetPassword() {
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const pw = form.elements.password.value;
-    if (!showRules()) return say('Choose a password that meets all three points above.', true);
+    if (!checkRules()) return say('Choose a password that meets all three points above.', true);
     if (pw !== form.elements.confirm.value) return say('The two passwords aren\'t the same.', true);
     const b = form.querySelector('button[type="submit"]');
     b.disabled = true;
@@ -110,6 +96,7 @@ async function verifyEmail() {
   title('Confirming your email');
   try {
     await applyActionCode(auth, code);
+    try { localStorage.setItem('rgVerified', String(Date.now())); } catch { /* private mode */ }
     title('Email confirmed');
     intro('Thanks! Your email address is confirmed. Copilot on the website and receipts by email are ready to use.');
     done('Continue', next);
@@ -136,7 +123,7 @@ async function recoverEmail() {
         await sendPasswordResetEmail(auth, restored);
         say(`We sent a reset link to ${restored}.`);
       } catch {
-        say('Couldn\'t send it right now. Use "Forgot your password?" on the sign-in page.', true);
+        say('Couldn\'t send it right now. Use "Forgot password?" on the sign-in page.', true);
       }
     }, { once: true });
   } catch (e) {
