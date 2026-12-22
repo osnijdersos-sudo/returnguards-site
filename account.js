@@ -11,11 +11,11 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, collection, getDocs, getDoc, setDoc, updateDoc, onSnapshot, query, where } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
-import { initReceipts } from './receipts.js?v=20261223a';
+import { initReceipts } from './receipts.js?v=20261223b';
 import { initHelp } from './help.js?v=20261222b';
-import { initCopilotTab } from './copilot-tab.js?v=20261223a';
+import { initCopilotTab } from './copilot-tab.js?v=20261223b';
 import { initInsights } from './insights.js?v=20261223a';
-import { CODES, localName, guessCountry } from './copilot-core.js?v=20261223a';
+import { CODES, localName, guessCountry, bindCountryToUser } from './copilot-core.js?v=20261223b';
 
 const cfg = window.RG_CONFIG;
 const app = initializeApp(cfg.firebase);
@@ -183,6 +183,8 @@ function onUser(user) {
     return show('out');
   }
   if (authUi.check(user)) return show('out');
+  bindCountryToUser(user.uid);
+  renderCountry('');
   renderProfile(user);
   show('in');
   renderPlan();

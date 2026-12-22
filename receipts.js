@@ -10,6 +10,7 @@
 import { doc, setDoc, updateDoc, deleteDoc, arrayUnion, serverTimestamp, onSnapshot, getDocFromServer, runTransaction, deleteField } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js';
 import { httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
+import { guessCountry as sharedGuessCountry } from './copilot-core.js?v=20261223b';
 
 const FREE_RECEIPTS = 10;
 const DAY = 86400000;
@@ -96,12 +97,8 @@ export function initReceipts(ctx) {
   const addMonths = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };
   const httpsOnly = (u) => (typeof u === 'string' && /^https:\/\//.test(u) ? u : null);
   const storeKey = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const guessCountry = () => {
-    const last = localStorage.getItem('rgCountry');
-    if (last && CODES.includes(last)) return last;
-    const region = (navigator.languages || [navigator.language]).map((l) => (l.split('-')[1] || '').toUpperCase()).find((c) => CODES.includes(c));
-    return region || 'US';
-  };
+  // Same guess as everywhere else: last choice, then the time zone, then the browser language.
+  const guessCountry = sharedGuessCountry;
   const countryOptions = (selected) => CODES.map((k) => [k, shown.of(k) || k]).sort((a, b) => a[1].localeCompare(b[1]))
     .map(([k, n]) => `<option value="${k}"${k === selected ? ' selected' : ''}>${esc(n)}</option>`).join('');
 

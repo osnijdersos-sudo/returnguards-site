@@ -36,6 +36,18 @@ const tzCountry = () => {
     return TZ[z.split('/').pop()] || (z.startsWith('America/') ? 'US' : null);
   } catch { return null; }
 };
+/** The remembered country (rgCountry) belongs to one account: another account signing in on this browser starts
+ * from its own saved country or the time zone, not from the previous account's choice. */
+export function bindCountryToUser(uid) {
+  try {
+    if (localStorage.getItem('rgCountryUid') === uid) return;
+    localStorage.removeItem('rgCountry');
+    localStorage.setItem('rgCountryUid', uid);
+  } catch { /* storage blocked */ }
+  // Country menus filled in before sign-in (Copilot) follow the new guess.
+  const cc = guessCountry();
+  document.querySelectorAll('select[data-countries]').forEach((s) => { if ([...s.options].some((o) => o.value === cc)) s.value = cc; });
+}
 export const guessCountry = () => [localStorage.getItem('rgCountry'), tzCountry(), ...(navigator.languages || [navigator.language]).map((l) => (l.split('-')[1] || '').toUpperCase())]
   .find((c) => c && CODES.includes(c)) || 'US';
 

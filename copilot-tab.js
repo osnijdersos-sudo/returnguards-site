@@ -4,7 +4,7 @@
 // recalls on purchases (users/{uid}/recalls + recallChecks, like lib/services/recall_service.dart: CPSC brand
 // search, then Gemini decides per item whether a recall really covers it).
 import { doc, setDoc, updateDoc, deleteDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { createCopilot, offersPrompt, goodOffers, countryName, localName, cpscSearch, judgeRecalls } from './copilot-core.js?v=20261223a';
+import { createCopilot, offersPrompt, goodOffers, countryName, localName, cpscSearch, judgeRecalls } from './copilot-core.js?v=20261223b';
 
 const DAY = 86400000;
 const WATCH_DAYS = 60;

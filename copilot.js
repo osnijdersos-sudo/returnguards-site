@@ -6,7 +6,7 @@ import { startAppCheck } from './appcheck.js?v=20261222a';
 import { mountAuth } from './auth-ui.js?v=20261222a';
 import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFunctions } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
-import { createCopilot } from './copilot-core.js?v=20261223a';
+import { createCopilot, bindCountryToUser } from './copilot-core.js?v=20261223b';
 
 const cfg = window.RG_CONFIG;
 const app = initializeApp(cfg.firebase);
@@ -56,6 +56,7 @@ const authUi = mountAuth({
 document.querySelectorAll('[data-action="signout"]').forEach((b) => b.addEventListener('click', () => signOut(auth)));
 
 function enter(user) {
+  bindCountryToUser(user.uid);
   field('email', user.email);
   say('');
   show('in');
