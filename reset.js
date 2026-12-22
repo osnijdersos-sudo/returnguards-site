@@ -8,10 +8,16 @@ import { showRules } from './pwrules.js?v=20261222a';
 import {
   getAuth, verifyPasswordResetCode, confirmPasswordReset, applyActionCode, checkActionCode, sendPasswordResetEmail,
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
 
 const fbApp = initializeApp(window.RG_CONFIG.firebase);
 startAppCheck(fbApp);
 const auth = getAuth(fbApp);
+// "Your password was changed" security email (functions/authmail.js). Best effort: never blocks the page.
+const notifyChanged = (addr) => httpsCallable(getFunctions(fbApp, 'us-central1'), 'authEmail')({
+  type: 'changed', email: addr, lang: /^es\b/i.test(navigator.language || '') ? 'es' : 'en',
+  tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+}).catch(() => {});
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
 const mode = q.get('mode');
@@ -78,6 +84,7 @@ async function resetPassword() {
     say('');
     try {
       await confirmPasswordReset(auth, code, pw);
+      notifyChanged(email);
       form.hidden = true;
       title('Password changed');
       intro(`You can now sign in as ${email} with your new password.`);
