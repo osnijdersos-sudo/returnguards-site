@@ -141,11 +141,30 @@ $('[data-action="reset"]').addEventListener('click', () => {
 $$('[data-action="signout"]').forEach((b) => b.addEventListener('click', () => signOut(auth)));
 
 // ------------------------------------------------------------------ tabs
-const TABS = ['overview', 'copilot', 'purchases', 'money', 'insights', 'plan', 'invite', 'email', 'settings'];
+// Five main sections; some hold several pages shown as subtabs. The hash stays the
+// page name (#plan, #email, ...) so links from the app and older bookmarks still work.
+const GROUPS = {
+  overview: [['overview', 'Overview']],
+  copilot: [['copilot', 'Copilot']],
+  purchases: [['purchases', 'All purchases'], ['email', 'Email receipts']],
+  money: [['money', 'Money back'], ['insights', 'Insights']],
+  account: [['plan', 'Plan & billing'], ['invite', 'Invite friends'], ['settings', 'Settings']],
+};
+const TABS = Object.values(GROUPS).flat().map(([id]) => id);
+const groupOf = (tab) => Object.keys(GROUPS).find((g) => GROUPS[g].some(([id]) => id === tab));
+const lastInGroup = {};
 const loaded = new Set();
 function openTab(name, push = true) {
+  if (GROUPS[name] && !TABS.includes(name)) name = lastInGroup[name] || GROUPS[name][0][0];
   if (!TABS.includes(name)) name = 'overview';
-  $$('[data-tab]').forEach((a) => a.setAttribute('aria-selected', String(a.dataset.tab === name)));
+  const group = groupOf(name);
+  lastInGroup[group] = name;
+  $$('[data-group]').forEach((a) => a.setAttribute('aria-selected', String(a.dataset.group === group)));
+  const bar = $('[data-subtabs]');
+  const pages = GROUPS[group];
+  bar.hidden = pages.length < 2;
+  bar.innerHTML = pages.length < 2 ? '' : pages.map(([id, label]) =>
+    `<a href="#${id}" role="tab" data-tab-link="${id}" aria-selected="${id === name}">${label}${id === 'email' ? ' <span class="tab-count" data-field="mailCount"' + (mailBadge ? `>${mailBadge}` : ' hidden>') + '</span>' : ''}</a>`).join('');
   $$('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== name));
   if (push && location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
   if (name === 'insights' && auth.currentUser) ins.render(); // drawn at the panel's width, now that it's visible
@@ -154,11 +173,16 @@ function openTab(name, push = true) {
     ({ invite: loadInvite, email: loadInbox, copilot: () => cop.refreshAllowance(), settings: drawAppQr })[name]?.();
   }
 }
-$$('[data-tab], [data-tab-link]').forEach((a) => a.addEventListener('click', (ev) => {
+let mailBadge = 0;
+// One delegated listener, so links added later (subtabs, notes inside lists) work too.
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest('[data-group], [data-tab-link]');
+  if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
   ev.preventDefault();
-  openTab(a.dataset.tab || a.dataset.tabLink);
-  if (window.innerWidth < 860) $('.dash-main').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}));
+  const fromMenu = a.hasAttribute('data-group');
+  openTab(a.dataset.group || a.dataset.tabLink);
+  if (fromMenu && window.innerWidth < 860) $('.dash-main').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 window.addEventListener('hashchange', () => openTab(location.hash.slice(1), false));
 
 // ------------------------------------------------------------------ state
@@ -482,6 +506,7 @@ const mailDate = (m) => m.date || (m.receivedAt?.toDate ? m.receivedAt.toDate().
 function renderInbox() {
   const mails = waitingMails();
   const n = mails.length;
+  mailBadge = n;
   $$('[data-field="mailCount"]').forEach((el) => { el.textContent = String(n); el.hidden = !n; });
   field('mailNote', n ? `${n} email${n === 1 ? '' : 's'}` : '');
   $('[data-list="emails"]').innerHTML = mails.map((m) => {
