@@ -1231,8 +1231,9 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
 [data-done] { margin-top: 18px; }
 
 /* ---------- Top bar: never wider than the window (no sideways scrollbar at 1180–1280 px) ---------- */
-@media (min-width: 961px) and (max-width: 1280px) {
+@media (min-width: 961px) and (max-width: 1480px) {
   .nav .container { max-width: none; gap: 18px; }
+  .nav-links a.nav-account { padding: 6px 12px; gap: 6px; }
   .nav-links { gap: 14px; padding-left: 8px; }
   .nav-links a { font-size: .9rem; }
   .nav-links a.nav-film { padding: 5px 10px 5px 6px; }
