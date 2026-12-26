@@ -51,7 +51,8 @@ const money = (amount, currency) => {
   }
 };
 const DAY = 86400000;
-const daysLeft = (iso) => (iso ? Math.ceil((new Date(iso).setHours(23, 59, 59) - Date.now()) / DAY) : null);
+// Calendar days from today, like the app: 0 = today, 1 = tomorrow.
+const daysLeft = (iso) => (iso ? Math.round((new Date(iso).setHours(12, 0, 0, 0) - new Date().setHours(12, 0, 0, 0)) / DAY) : null);
 
 const errors = {
   'auth/invalid-credential': 'That email and password don\'t match an account.',
