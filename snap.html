@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261223e">
+  <link rel="stylesheet" href="styles.css?v=20261226a">
 </head>
 <body class="snap-page">
   <main class="snap">
@@ -20,7 +20,7 @@
 
     <div class="account-card" data-when="ready" hidden>
       <h1 class="snap-h">Send a receipt to your computer</h1>
-      <p class="muted">Take a photo of the receipt, or choose a photo or PDF on this phone. It appears on your computer within seconds.</p>
+      <p class="muted" data-intro>Take a photo of the receipt, or choose a photo or PDF on this phone. It appears on your computer within seconds.</p>
       <label class="btn btn-primary snap-btn">
         <input type="file" accept="image/*" capture="environment" data-pick hidden>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -28,11 +28,11 @@
       </label>
       <label class="btn btn-ghost snap-btn">
         <input type="file" accept="image/*,application/pdf" data-pick hidden>
-        Choose a photo or PDF
+        <span data-pick-text>Choose a photo or PDF</span>
       </label>
       <ul class="snap-sent" data-sent></ul>
       <p class="account-msg" data-msg role="status"></p>
-      <p class="fineprint">Tips: lay the receipt flat in good light and fit the whole receipt in the picture. This link works for 15 minutes and only for your account.</p>
+      <p class="fineprint">Tips: lay the receipt flat in good light and fit the whole receipt in the picture. This link works for 15 minutes and sends only to your computer.</p>
     </div>
 
     <div class="account-card" data-when="expired" hidden>
@@ -41,7 +41,7 @@
     </div>
   </main>
   <script src="account-config.js?v=20261219d"></script>
-  <script type="module" src="snap.js?v=20261221a"></script>
+  <script type="module" src="snap.js?v=20261226a"></script>
 <!-- Cloudflare Web Analytics (cookieless) --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1b98b1ecce974882ae4dff91422a4605"}'></script>
 </body>
 </html>

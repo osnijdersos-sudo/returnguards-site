@@ -955,6 +955,7 @@ a.store-badge:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -12px
   .nav .btn { display: inline-flex; padding: 9px 14px; font-size: .9rem; }
 }
 @media (max-width: 380px) { .brand { font-size: 0; gap: 0; } }
+@media (min-width: 381px) and (max-width: 430px) { .nav .container { gap: 10px; padding: 0 16px; } .nav .brand { font-size: 1.02rem; gap: 8px; } .nav .btn-sm { padding: 9px 13px; font-size: .88rem; } }
 .app-bar { display: none; }
 @media (max-width: 760px) {
   .app-bar { display: flex; align-items: center; gap: 12px; position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 60;

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can I still return it? Return deadline checker – ReturnGuards</title>
+  <meta name="description" content="Add a photo of your receipt and see the last day you can return each product, including extended 2026 holiday deadlines at Amazon, Walmart, Target, Best Buy and other stores.">
+  <link rel="canonical" href="https://returnguards.com/return-calculator.html">
+  <meta property="og:title" content="Can I still return it?">
+  <meta property="og:description" content="Add a photo of your receipt and see the last day you can return each product, including extended 2026 holiday deadlines at Amazon, Walmart, Target, Best Buy and other stores.">
+  <meta property="og:image" content="https://returnguards.com/assets/og-image.png">
+  <meta property="og:url" content="https://returnguards.com/return-calculator.html">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261226a">
+  <style>
+    .rc { padding: 56px 0 88px; background: var(--panel); }
+    .rc h1 { font-size: clamp(2.4rem, 4.6vw, 3.7rem); margin-bottom: 14px; }
+    .rc .lead { margin-bottom: 26px; }
+    .rc-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: 36px; align-items: start; }
+    .rc-tool { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); scroll-margin-top: 90px; }
+    .rc-pick { border: 2px dashed #94a3b8; border-radius: 18px; padding: 30px 20px 24px; text-align: center; color: var(--slate); }
+    .rc-pick[hidden], .rc-out[hidden], .rc-details[hidden] { display: none; }
+    .rc-pick.over { border-color: var(--green); background: var(--green-tint); }
+    .rc-pick svg { display: block; margin: 0 auto 14px; color: var(--green-dark); }
+    .rc-pick p { margin: 14px 0 12px; font-size: .95rem; }
+    .rc-pick .linkish, .rc-out .linkish { font-weight: 600; padding: 8px; }
+    .rc-out .linkish { padding-left: 0; }
+    .app-bar { display: none !important; } body { padding-bottom: 0 !important; } /* its buttons are right here and in the header */
+    .rc-ways { display: grid; gap: 12px; width: fit-content; max-width: 100%; margin: 0 auto; } .rc-ways [hidden] { display: none; }
+    .rc-qr { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; align-items: center; } .rc-qr h2 { font-size: 1.35rem; margin: 0 0 10px; }
+    .rc-code { width: 190px; height: 190px; border: 1px solid var(--line); border-radius: 16px; padding: 8px; background: #fff; box-sizing: border-box; } .rc-code svg { display: block; width: 100%; height: 100%; }
+    .rc-qr ol { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; color: var(--slate); font-size: .97rem; line-height: 1.45; } .rc-qr-status { font-weight: 700; color: var(--green-dark); margin: 0 0 8px; } .rc-qr-status.bad { color: #b91c1c; }
+    .rc-qr-more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; border-top: 1px solid var(--line); padding-top: 10px; }
+    #rc-file:focus-visible ~ .rc-ways label { outline: 3px solid var(--green-2); outline-offset: 3px; }
+    .rc-msg { margin: 14px 0 0; color: #b91c1c; font-weight: 600; } .rc-msg:empty { display: none; }
+    .rc-details { margin-top: 18px; } .rc-details summary { cursor: pointer; font-weight: 600; color: var(--slate); padding: 6px 0; }
+    .rc-details form { margin-top: 14px; }
+    .rc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .rc-grid label { min-width: 0; }
+    .rc-grid input, .rc-grid select { width: 100%; min-height: 50px; background: #fff; }
+    .rc .rc-check { display: flex; align-items: center; gap: 10px; font-weight: 500; } .rc .rc-check[hidden] { display: none; }
+    .rc-check input { width: 20px; height: 20px; accent-color: var(--green-dark); }
+
+    .rc-busy { display: flex; align-items: center; gap: 28px; min-height: 250px; }
+    .rc-thumb { position: relative; flex: none; width: 150px; max-height: 230px; overflow: hidden; border-radius: 10px; box-shadow: var(--shadow); }
+    .rc-thumb img { width: 100%; }
+    .rc-thumb::after { content: ''; position: absolute; left: 0; right: 0; height: 46px; top: -46px; background: linear-gradient(180deg, transparent, rgba(16,185,129,.45)); border-bottom: 2px solid var(--green); animation: rcscan 1.7s ease-in-out infinite; }
+    @keyframes rcscan { to { top: 100%; } }
+    .rc-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+    .rc-steps li { display: flex; align-items: center; gap: 12px; color: #94a3b8; font-weight: 600; }
+    .rc-steps li::before { content: ''; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #cbd5e1; }
+    .rc-steps .now { color: var(--ink); } .rc-steps .now::before { border-top-color: var(--green); animation: cpspin .8s linear infinite; }
+    .rc-steps .done { color: var(--green-dark); } .rc-steps .done::before { border: 0; background: var(--green-tint) var(--tick) center/13px no-repeat; }
+    .rc-paper { width: 150px; background: #fff; padding: 16px 11px 18px; font: 9px/1.7 ui-monospace, Menlo, Consolas, monospace; color: #1e293b; }
+    .rc-paper b { display: block; text-align: center; font-size: 13px; letter-spacing: .06em; } .rc-paper span { display: block; text-align: center; margin-bottom: 12px; }
+    .rc-paper i { display: flex; justify-content: space-between; font-style: normal; white-space: nowrap; letter-spacing: -.04em; } .rc-paper em { font-style: normal; } .rc-paper .t { border-top: 1px dashed #94a3b8; margin-top: 10px; padding-top: 8px; font-weight: 700; }
+
+    .rc-tag { display: inline-block; font-size: .8rem; font-weight: 700; color: var(--slate); background: var(--panel); border-radius: 99px; padding: 4px 12px; margin: 0 0 12px; }
+    .rc-badge { font-weight: 700; margin: 0 0 4px; color: var(--green-dark); } .rc-soon .rc-badge { color: #92400e; } .rc-late .rc-badge { color: #b91c1c; }
+    .rc-title { font-size: clamp(1.6rem, 3.1vw, 2.2rem); margin: 0 0 6px; } .rc-left { font-size: 1.1rem; font-weight: 600; margin-bottom: 14px; }
+    .rc-items { list-style: none; margin: 0 0 16px; padding: 0; border-top: 1px solid var(--line); }
+    .rc-items li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: .97rem; } .rc-items strong { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+    .rc-items span { flex: none; font-weight: 700; color: var(--green-dark); } .rc-items .soon { color: #92400e; } .rc-items .gone { color: #b91c1c; }
+    .rc-why { color: var(--slate); } .rc-note { color: var(--slate); font-size: .95rem; margin-bottom: 6px; } .rc-note summary { cursor: pointer; font-weight: 600; padding: 4px 0; } .rc-note p { margin: 6px 0 0; }
+    .rc-keep { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 18px; } .rc-keep p { margin: 0 0 6px; color: var(--slate); } .rc-keep strong { color: var(--ink); }
+    .rc-src { color: var(--muted); font-size: .88rem; margin: 12px 0 4px; }
+
+    .rc-copilot { background: radial-gradient(90% 60% at 100% 0, #3b2178 0, transparent 70%), radial-gradient(80% 50% at 0 100%, #064e3b 0, transparent 70%), var(--navy); color: #fff; border-radius: 28px; padding: 26px; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 26px; align-items: center; box-shadow: var(--shadow-lg); position: sticky; top: 90px; }
+    .rc-film { position: relative; } .rc-film video { width: 100%; height: auto; aspect-ratio: 9/16; border-radius: 20px; background: #0b1220; }
+    .rc-sound { display: block; width: 100%; max-width: 320px; margin: 12px auto 0; font: 700 .92rem 'Inter', sans-serif; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); border-radius: 14px; padding: 12px; cursor: pointer; } .rc-film-note { margin: 12px auto 0; max-width: 320px; font-size: .88rem; line-height: 1.5; color: #cbd5e1; text-align: center; } .rc-film-note a { color: #fff; } .rc-sound:hover { background: rgba(255,255,255,.2); }
+    .rc-copilot .eyebrow { color: #c4b5fd; } .rc-copilot h2 { font-size: clamp(1.7rem, 2.5vw, 2.2rem); line-height: 1.12; } .rc-copilot p { color: #cbd5e1; margin-bottom: 12px; }
+    .rc-copilot ul { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 9px; } .rc-copilot li { position: relative; padding-left: 28px; color: #f1f5f9; line-height: 1.4; }
+    .rc-copilot li::before { content: ''; position: absolute; left: 0; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: #a7f3d0 var(--tick) center/11px no-repeat; }
+
+    .rc-proof { padding: 88px 0; } .rc-proof .section-head { margin-bottom: 40px; }
+    .rc-proof-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 64px; align-items: center; max-width: 960px; margin: 0 auto; }
+    .rc-shot { height: 560px; overflow: hidden; border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); } .rc-shot img { width: 100%; height: auto; }
+    .rc-facts { margin: 0; display: grid; gap: 26px; } .rc-facts dt { font-size: 1.75rem; font-weight: 800; letter-spacing: -.03em; color: var(--green-dark); line-height: 1.2; } .rc-facts dd { margin: 4px 0 0; color: var(--slate); max-width: 30em; }
+    .rc-app { background: var(--navy); color: #fff; border-radius: 24px; padding: 34px 38px; margin-top: 64px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .rc-app h2 { margin: 0 0 6px; font-size: 1.7rem; } .rc-app p { color: #cbd5e1; margin: 0; max-width: 32em; } .rc-app .cp-row { margin: 0; flex: none; }
+    .rc-doc { max-width: 860px; padding-top: 0; padding-bottom: 80px; } .rc-doc h2:first-child { margin-top: 0; }
+    @media (max-width: 1080px) { .rc-top { grid-template-columns: minmax(0, 1fr); max-width: 680px; } .rc-copilot { position: static; } }
+    @media (max-width: 860px) { .rc-proof-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; max-width: 420px; } .rc-shot { height: 420px; } .rc-app { flex-direction: column; align-items: flex-start; } .rc-app .cp-row { flex: initial; } }
+    @media (max-width: 620px) { .rc { padding: 32px 0 56px; } .rc-tool { padding: 18px; } .rc-copilot { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; } .rc-film video { max-width: 320px; margin: 0 auto; } .rc-grid, .rc-qr { grid-template-columns: 1fr; } .rc-code { margin: 0 auto; } .rc-busy { gap: 18px; min-height: 0; } .rc-thumb { width: 112px; } .rc-paper { zoom: .74; } .rc-proof { padding: 56px 0; } .rc-app { padding: 28px 24px; }
+      .rc-table thead { display: none; } .rc-table tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); } .doc .rc-table th, .doc .rc-table td { display: block; border: 0; padding: 1px 0; } }
+    @media (prefers-reduced-motion: reduce) { .rc-thumb::after, .rc-steps .now::before { animation: none; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <nav class="nav">
+    <div class="container">
+      <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34">ReturnGuards</a>
+      <button class="menu-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+      <div class="nav-links">
+        <a href="index.html#before">Before you buy</a>
+        <a href="index.html#after">After you buy</a>
+        <a href="index.html#film" class="nav-film"><span class="nav-play"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></span>How it works · 1 min</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="support.html">Support</a>
+        <a class="nav-account nav-webapp" href="account.html" title="Use ReturnGuards in your browser"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Web app</a>
+        <a class="nav-account" href="account.html#account"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1c0-2.8-3.6-5-8-5Z"/></svg>Account</a>
+      </div>
+      <a class="btn btn-primary btn-sm" href="index.html#download" data-cta>Get early access</a>
+    </div>
+  </nav>
+
+  <main id="main">
+  <section class="rc">
+    <div class="container rc-top">
+      <div class="rc-left-col">
+        <span class="eyebrow">After you buy</span>
+        <h1>Can I still return it?</h1>
+        <p class="lead">Add a photo of your receipt. ReturnGuards reads it, finds the store’s return policy and shows the last day for each product.</p>
+
+        <div class="rc-tool" id="rc-tool">
+          <div class="rc-pick" id="rc-pick">
+            <input type="file" id="rc-file" accept="image/*" class="sr-only">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9.5 8h5M9.5 12h5"/></svg>
+            <div class="rc-ways">
+              <button class="btn btn-primary btn-lg" type="button" id="rc-phone" hidden>Use your phone’s camera</button>
+              <label class="btn btn-primary btn-lg" for="rc-file" id="rc-upload">Add a receipt photo</label>
+            </div>
+            <p id="rc-hint">A photo or a screenshot of an order email. No account needed.</p>
+            <button class="linkish" type="button" id="rc-sample">Try it with a sample receipt</button>
+          </div>
+          <p class="rc-msg" id="rc-msg" role="status"></p>
+          <div class="rc-out" id="rc-out" aria-live="polite" hidden></div>
+          <details class="rc-details" id="rc-details">
+            <summary>No receipt? Enter the details</summary>
+            <form class="cp-form" id="rc-form" novalidate>
+              <div class="rc-grid">
+                <label>Store<input name="shop" list="rc-shops" maxlength="80" autocomplete="off" placeholder="Any store"><datalist id="rc-shops"></datalist></label>
+                <label><span id="rc-date-label">Purchase date</span><input type="date" name="date"></label>
+                <label>Product type<select name="kind"><option value="any">Most products</option><option value="electronics">Electronics</option><option value="apple">Apple or Beats</option><option value="phone">Phone</option></select></label>
+                <label>Country<select name="country"></select></label>
+              </div>
+              <label class="rc-check" id="rc-member" hidden><input type="checkbox" name="member"><span id="rc-member-text"></span></label>
+              <button class="btn btn-ghost" type="submit">Show deadline</button>
+            </form>
+          </details>
+        </div>
+      </div>
+
+      <aside class="rc-copilot" aria-labelledby="rc-cp-title">
+        <div class="rc-film">
+          <video id="rc-video" src="assets/video/returnguards-copilot-v1.mp4" poster="assets/video/returnguards-copilot-v1-poster.webp" width="720" height="1280" muted loop playsinline preload="metadata" aria-label="Copilot checks a pair of headphones at Best Buy and finds them $51.99 cheaper. Captions are in the video."></video>
+          <button class="rc-sound" id="rc-sound" type="button">▶ Play with sound</button>
+        </div>
+        <div class="rc-cp-text">
+          <span class="eyebrow eyebrow-light">Before you buy</span>
+          <h2 id="rc-cp-title">Next time, ask Copilot first.</h2>
+          <p>Point your camera at a product and get the answers in seconds:</p>
+          <ul>
+            <li>Is it cheaper elsewhere?</li>
+            <li>Are the reviews genuine?</li>
+            <li>How long can I return it?</li>
+            <li>Which card adds warranty?</li>
+          </ul>
+          <a class="btn btn-primary" data-copilot="hero" href="copilot.html">Try Copilot</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="rc-proof">
+    <div class="container">
+      <div class="section-head center">
+        <h2>What Copilot found on one pair of headphones</h2>
+        <p class="lead">A Sony WH-1000XM6 at Best Buy, priced at $399.99. These results come from real checks in the app.</p>
+      </div>
+      <div class="rc-proof-grid">
+        <div class="rc-shot"><img src="assets/screens/copilot_trust_us.webp" alt="Copilot result for Sony WH-1000XM6 headphones at Best Buy" width="600" height="1300" loading="lazy"></div>
+        <dl class="rc-facts">
+          <div><dt>$51.99 less</dt><dd>The same model cost $348.00 at another store, and on Best Buy’s own website.</dd></div>
+          <div><dt>4.7 out of 5</dt><dd>From 1,600 reviews across four sites. The reviews looked genuine.</dd></div>
+          <div><dt>Until January 15</dt><dd>The last day to return it, with the holiday extension included.</dd></div>
+          <div><dt>24 extra months</dt><dd>Of warranty, by paying with the right credit card.</dd></div>
+        </dl>
+      </div>
+      <div class="rc-app">
+        <div><h2>Try ReturnGuards</h2><p>On Android, get the app from Google Play. On an iPhone, tablet or computer, use it in your browser.</p></div>
+        <div class="cp-row"><a class="btn btn-primary" data-play="section" href="https://play.google.com/store/apps/details?id=com.returnguards.app">Get it on Google Play</a><a class="btn btn-glass-dark" href="account.html">Open the web app</a></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="doc rc-doc">
+    <h2>Holiday return deadlines 2026</h2>
+    <p>US stores, checked on December 26, 2026. Stores can change their policies at any time.</p>
+    <div class="rc-table"><table>
+      <thead><tr><th scope="col">Store</th><th scope="col">Purchased</th><th scope="col">Return by</th><th scope="col">Exceptions</th></tr></thead>
+      <tbody>
+          <tr><th scope="row">Amazon</th><td>Nov 1 – Dec 31</td><td><strong>Jan 31, 2027</strong></td><td>Apple products: Jan 15</td></tr>
+          <tr><th scope="row">Walmart</th><td>Oct 1 – Dec 31</td><td><strong>Jan 31, 2027</strong></td><td>Phones and major appliances excluded</td></tr>
+          <tr><th scope="row">Target (electronics)</th><td>Nov 1 – Dec 24</td><td><strong>Jan 24, 2027</strong></td><td>Apple, Beats and phones: Jan 8. Most other products: 90 days</td></tr>
+          <tr><th scope="row">Best Buy</th><td>Oct 30 – Dec 31</td><td><strong>Jan 15, 2027</strong></td><td>Phones: 14 days. Plus and Total members have longer</td></tr>
+          <tr><th scope="row">Apple (online)</th><td>Received Nov 6 – Dec 25</td><td><strong>Jan 8, 2027</strong></td><td>Some carrier-financed devices: 14 days</td></tr>
+          <tr><th scope="row">Kohl’s</th><td>Oct 4 – Dec 30</td><td><strong>Jan 31, 2027</strong></td><td>Sephora at Kohl’s has its own dates</td></tr>
+          <tr><th scope="row">Macy’s</th><td>Oct 5 – Dec 31</td><td><strong>Jan 31, 2027</strong></td><td>Dyson: 30 days. Last Act: final sale</td></tr>
+          <tr><th scope="row">Sephora</th><td>Oct 30 – Dec 31</td><td><strong>Jan 31, 2027</strong></td><td>Store credit or exchange after 30 days</td></tr>
+          <tr><th scope="row">Costco</th><td>Any time</td><td><strong>No limit on most products</strong></td><td>Electronics and major appliances: 90 days</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Common questions</h2>
+    <h3>When does the return window start?</h3>
+    <p>Amazon and Apple count from the day your order arrives. For purchases in a store, it usually starts on the day you paid.</p>
+    <h3>Can I return a gift without a receipt?</h3>
+    <p>Many stores can look up the purchase, or offer store credit at the current price. A gift receipt or order number makes it easier.</p>
+    <h3>What if my store isn’t listed?</h3>
+    <p>Scan the receipt or enter the store’s name. Copilot looks up the store’s return policy and links to the page it used. If we can’t confirm the policy, we’ll tell you.</p>
+    <h3>What happens to my receipt photo?</h3>
+    <p>It’s only used to read the receipt. If you send it from your phone, our copy is deleted once your computer has it. ReturnGuards doesn’t save the photo unless you create an account and add it yourself. <a href="privacy-policy.html">Privacy policy</a></p>
+    <h3>What if the deadline has passed?</h3>
+    <p>Ask the store about an exchange or store credit. If the product is defective, the warranty may still cover it.</p>
+  </div>
+  </main>
+  <template id="rc-paper"><div class="rc-paper" role="img" aria-label="Sample Best Buy receipt"><b>BEST BUY</b><span data-date></span><i>SONY WH1000XM6 <em>348.00</em></i><i>SAMSUNG A17 128GB <em>199.99</em></i><i>USB-C CABLE 6FT <em>19.99</em></i><i class="t">TOTAL <em>567.98</em></i></div></template>
+
+  <footer>
+    <div class="container">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34">ReturnGuards</a>
+        <p>Never miss a return or warranty again.</p>
+      </div>
+      <div><h4>Product</h4><a href="index.html#before">Copilot: before you buy</a><a href="copilot.html">Copilot on the web</a><a href="index.html#after">After you buy</a><a href="index.html#film">See how it works</a><a href="pricing.html">Pricing</a><a href="index.html#faq">FAQ</a></div>
+      <div><h4>Help</h4><a href="account.html">Your account</a><a href="support.html">Support</a><a href="support.html#delete-account">Delete your account</a><a href="mailto:support@returnguards.com">Contact</a></div>
+      <div><h4>Legal</h4><a href="privacy-policy.html">Privacy policy</a><a href="terms-of-service.html">Terms of service</a><a href="refund-policy.html">Refund policy</a></div>
+      <div class="legal">© 2026 ReturnGuards, operated by ALL YOUR INGREDIENTS DOO PODGORICA, Montenegro. Store and card names are trademarks of their owners and are used only to describe the purchases ReturnGuards reads; ReturnGuards is not affiliated with them. Recall data from the U.S. Consumer Product Safety Commission. Apple and App Store are trademarks of Apple Inc. Google Play is a trademark of Google LLC.</div>
+    </div>
+  </footer>
+  <script src="account-config.js"></script>
+  <script src="site.js?v=20261221a" defer></script>
+  <script type="module" src="return-calculator.js?v=20261226e"></script>
+<!-- Cloudflare Web Analytics (cookieless) --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1b98b1ecce974882ae4dff91422a4605"}'></script>
+</body>
+</html>

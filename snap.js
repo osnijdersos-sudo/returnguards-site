@@ -13,7 +13,13 @@ const show = (state) => document.querySelectorAll('[data-when]').forEach((el) =>
 const say = (t, bad = false) => { const m = $('[data-msg]'); m.textContent = t || ''; m.classList.toggle('bad', bad); };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const [id, token] = location.hash.slice(1).split('.');
+const [id, token, from] = location.hash.slice(1).split('.');
+// Opened from the return page without an account: photos only.
+if (from === 'photo') {
+  document.querySelectorAll('[data-pick]').forEach((i) => (i.accept = 'image/*'));
+  $('[data-pick-text]').textContent = 'Choose a photo';
+  $('[data-intro]').textContent = 'Take a photo of the receipt, or choose one on this phone. The result appears on your computer.';
+}
 history.replaceState(null, '', location.pathname); // keep the token out of shared screenshots of the address bar
 
 upload({ id, token, ping: true }).then(() => show('ready')).catch(() => show('expired'));
