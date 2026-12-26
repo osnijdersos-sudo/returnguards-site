@@ -374,9 +374,12 @@ export function initReceipts(ctx) {
         : `We couldn't find ${store || 'this shop'}'s return policy online. Ask the store; until then this is a cautious estimate.`,
     };
   }
+  /** Best Buy and Target in the US count the day you get the product as day 1 (same rule as the app: lib/utils/return_days.dart). */
+  const countsFirstDay = (store, country) => (!country || country === 'US')
+    && (/\bbest ?buy\b/i.test(store || '') || /^\s*(super ?)?target(\.com)?($|[\s#,-])(?!optical)/i.test(store || ''));
   /** The last day to return: the standard window from delivery (online) or purchase, or a later holiday extension. */
-  function deadlineFor(p, purchase, start) {
-    const standard = addDays(start, p.days);
+  function deadlineFor(p, purchase, start, store, country) {
+    const standard = addDays(start, p.days > 0 && countsFirstDay(store, country) ? p.days - 1 : p.days);
     const ext = p.extension;
     if (p.days > 0 && ext?.from && ext?.to && ext?.returnBy) {
       const from = new Date(ext.from); const to = new Date(ext.to); const by = new Date(ext.returnBy);
@@ -434,7 +437,7 @@ export function initReceipts(ctx) {
     }
     const purchase = noon(f.purchaseDate.value) || new Date();
     const start = noon(f.deliveryDate.value) || purchase;
-    if (!deadlineEdited) f.returnDeadline.value = dayValue(deadlineFor(p, purchase, start).toISOString());
+    if (!deadlineEdited) f.returnDeadline.value = dayValue(deadlineFor(p, purchase, start, f.store.value, f.country.value).toISOString());
     const src = { receipt: 'printed on your receipt', web: 'from the store\'s website', law: 'by law', rule: '', estimate: 'estimate' }[p.source];
     field('policyNote', `${p.days === 0 ? 'Usually not returnable. ' : ''}${p.summary}${src ? ` (${src})` : ''}`);
   }
@@ -519,7 +522,7 @@ export function initReceipts(ctx) {
       }
       const delivery = online ? noon(f.deliveryDate.value) : null;
       const start = delivery || purchase;
-      const returnBy = f.returnDeadline.value ? noon(f.returnDeadline.value) : deadlineFor(p, purchase, start);
+      const returnBy = f.returnDeadline.value ? noon(f.returnDeadline.value) : deadlineFor(p, purchase, start, store, country);
       const parsed = parseItems(f.items.value);
       const items = parsed.map(([n]) => n);
       const prices = parsed.every(([, pr]) => pr !== null) && parsed.length ? parsed.map(([, pr]) => pr) : null;

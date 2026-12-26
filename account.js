@@ -11,7 +11,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, collection, getDocs, getDoc, setDoc, updateDoc, onSnapshot, query, where } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js';
-import { initReceipts } from './receipts.js?v=20261223b';
+import { initReceipts } from './receipts.js?v=20261226';
 import { initHelp } from './help.js?v=20261222b';
 import { initCopilotTab } from './copilot-tab.js?v=20261223b';
 import { initInsights } from './insights.js?v=20261223a';
